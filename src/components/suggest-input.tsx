@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -54,8 +54,14 @@ export function SuggestInput({
   autoFocus,
 }: SuggestInputProps) {
   const fullScreen = useIsSmallScreen()
-  // Full screen, revealing a field opens its picker straight away.
-  const [open, setOpen] = useState(fullScreen && autoFocus === true)
+  const [open, setOpen] = useState(false)
+  // Full screen, revealing a field opens its picker straight away. Opening
+  // from an effect, after the tap that revealed the field has finished,
+  // keeps that same tap from counting as a click outside and closing it.
+  const [openOnMount] = useState(fullScreen && autoFocus === true)
+  useEffect(() => {
+    if (openOnMount) setOpen(true)
+  }, [openOnMount])
 
   const needle = text.trim().toLowerCase()
   const filtered = needle

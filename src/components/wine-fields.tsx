@@ -244,6 +244,7 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
                   <SuggestInput
                     id="wine-varietals"
                     label="Grape varietals"
+                    autoFocus={chosen.length === 0}
                     text={varietalText}
                     onTextChange={setVarietalText}
                     placeholder="Type a varietal…"
