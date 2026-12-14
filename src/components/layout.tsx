@@ -148,7 +148,7 @@ export function Layout() {
               type="button"
               aria-label="Log a wine"
               onClick={openWinePicker}
-              className="wine-liquid mx-auto flex size-13 items-center justify-center rounded-full text-primary-foreground transition-[filter] hover:brightness-125"
+              className="wine-accent mx-auto flex size-13 items-center justify-center rounded-full text-primary-foreground transition-[filter] hover:brightness-125"
             >
               <Plus className="size-[22px]" strokeWidth={2.5} />
             </button>

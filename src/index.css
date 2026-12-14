@@ -103,18 +103,13 @@
     --sidebar-ring: var(--palette-bordeaux);
 }
 
-/* Accent fills as a clear wash of wine: a light red tint with whatever is
-   behind showing straight through. No blur, no outline. */
+/* Accent fills as a pane of wine: an even, partly see-through red (mixed a
+   little towards the page colour) over a light blur, with a soft inner glow.
+   Used for the log button, accent buttons, selected options and chips. No
+   outer shadow: the log button sits in a cut-out of the tab bar and a shadow
+   would spill past it. */
 @utility wine-accent {
-  background-color: rgb(214 40 72 / 0.22);
-  background-image: none;
-}
-
-/* The log button as a pane of wine: an even, partly see-through red over a
-   light blur, with a soft inner glow. No rim highlight and no outer shadow
-   (it sits in a cut-out of the tab bar and would spill past it). */
-@utility wine-liquid {
-  background-color: rgb(170 25 55 / 0.65);
+  background-color: rgb(138 22 46 / 0.65);
   background-image: none;
   -webkit-backdrop-filter: blur(8px) saturate(180%);
   backdrop-filter: blur(8px) saturate(180%);
