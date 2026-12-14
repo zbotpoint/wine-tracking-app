@@ -63,7 +63,7 @@ export function WinePicker({
       <DialogTrigger asChild>
         <button
           type="button"
-          className="flex h-11 w-full items-center gap-2.5 rounded-md bg-muted px-3 text-left text-base text-muted-foreground transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="flex h-11 w-full items-center gap-2.5 rounded-sm text-left text-base text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <Search className="size-4 shrink-0" />
           Search wines, or type a new one…
