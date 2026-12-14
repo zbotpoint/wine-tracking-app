@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { Controller, type UseFormReturn } from 'react-hook-form'
 import { useQuery } from '@tanstack/react-query'
-import { X } from 'lucide-react'
+import { Pencil, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Label } from '@/components/ui/label'
 import { AddFieldButton, FieldSection } from '@/components/form-section'
@@ -218,7 +218,16 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
                   suggestions={OLDER_VINTAGES.map((y) => ({ value: y, label: y }))}
                   onPick={(s) => field.onChange(Number(s.value))}
                   triggerClassName={vintageButtonClass(older)}
-                  triggerContent={older ? field.value : 'Older'}
+                  triggerContent={
+                    older ? (
+                      <span className="flex items-center gap-1.5">
+                        {field.value}
+                        <Pencil className="size-3.5" aria-hidden />
+                      </span>
+                    ) : (
+                      'Older'
+                    )
+                  }
                 />
               </div>
             )
