@@ -36,7 +36,12 @@ function App() {
   return (
     <AuthProvider>
       <RouterProvider router={router} />
-      <Toaster position="top-center" />
+      {/* Clear the iOS status bar, which the home-screen app draws over. */}
+      <Toaster
+        position="top-center"
+        offset={{ top: 'calc(env(safe-area-inset-top) + 16px)' }}
+        mobileOffset={{ top: 'calc(env(safe-area-inset-top) + 16px)' }}
+      />
     </AuthProvider>
   )
 }

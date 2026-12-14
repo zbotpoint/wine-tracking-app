@@ -39,7 +39,7 @@ import {
   formatCountry,
 } from '@/lib/labels'
 import { signedUrlsQuery } from '@/lib/photos'
-import { countriesQuery, profilesQuery, regionsQuery, varietalsQuery } from '@/lib/queries/lookups'
+import { countriesQuery, regionsQuery, varietalsQuery } from '@/lib/queries/lookups'
 import { tastingsQuery, type TastingWithWine, type WineWithRefs } from '@/lib/queries/tastings'
 import {
   DEFAULT_FILTERS,
@@ -75,7 +75,6 @@ export function BrowsePage() {
   const [searchOpen, setSearchOpen] = useState(filters.q !== '')
 
   const { data: tastings, isPending } = useQuery(tastingsQuery)
-  const { data: profiles = [] } = useQuery(profilesQuery)
   const { data: countries = [] } = useQuery(countriesQuery)
   const { data: regions = [] } = useQuery(regionsQuery)
   const { data: varietals = [] } = useQuery(varietalsQuery)
@@ -276,25 +275,29 @@ export function BrowsePage() {
           </div>
         </div>
 
-        <Select value={filters.owner} onValueChange={(owner) => update({ owner })}>
-          <SelectTrigger
-            size="sm"
-            className="h-7 gap-1.5 border-0 bg-transparent px-0 font-mono text-xs tracking-[0.06em] text-muted-foreground uppercase shadow-none hover:text-foreground dark:bg-transparent dark:hover:bg-transparent"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent align="start">
-            <SelectItem value="me">My wines</SelectItem>
-            <SelectItem value="all">Everyone</SelectItem>
-            {profiles
-              .filter((p) => p.id !== userId)
-              .map((p) => (
-                <SelectItem key={p.id} value={p.id}>
-                  {p.display_name}
-                </SelectItem>
-              ))}
-          </SelectContent>
-        </Select>
+        <div className="flex gap-5" role="group" aria-label="Whose wines">
+          {(
+            [
+              ['me', 'My wines'],
+              ['all', 'Everyone'],
+            ] as const
+          ).map(([owner, label]) => (
+            <button
+              key={owner}
+              type="button"
+              aria-pressed={filters.owner === owner}
+              onClick={() => update({ owner })}
+              className={cn(
+                'h-9 font-mono text-xs tracking-[0.06em] uppercase transition-colors',
+                filters.owner === owner
+                  ? 'text-foreground underline decoration-2 underline-offset-[6px]'
+                  : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {searchOpen && (
@@ -366,7 +369,12 @@ function OriginLine({ wine }: { wine: WineWithRefs }) {
 
   if (!single) return null
   return (
-    <p ref={containerRef} className="relative text-[15px] leading-snug text-muted-foreground">
+    // overflow-hidden: the invisible measuring copy is wider than the line by
+    // design and would otherwise widen the page.
+    <p
+      ref={containerRef}
+      className="relative overflow-hidden text-[15px] leading-snug text-muted-foreground"
+    >
       <span ref={measureRef} aria-hidden className="invisible absolute whitespace-nowrap">
         {single}
       </span>

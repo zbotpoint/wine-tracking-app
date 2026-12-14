@@ -51,12 +51,12 @@
 }
 
 /* Single committed dark theme on a neutral near-black. Accents come from the
-   approved palette: Bordeaux #801818, Gold #F8DE7E, Violet #8E4585,
+   approved palette: Bordeaux #661325, Gold #F8DE7E, Violet #8E4585,
    Destructive #E34234. Surfaces step up in neutral greys. */
 :root {
     --palette-dark: #0B0B0C;
     --palette-light: #F5F5F4;
-    --palette-bordeaux: #801818;
+    --palette-bordeaux: #661325;
     --palette-gold: #F8DE7E;
     --palette-violet: #8E4585;
 
