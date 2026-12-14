@@ -104,7 +104,8 @@
 }
 
 /* Accent fills as a pane of wine: an even, partly see-through red (mixed a
-   little towards the page colour) over a light blur, with a soft inner glow.
+   little towards the page colour) over a light blur, with a hairline pink
+   outline and a soft inner glow.
    Used for the log button, accent buttons, selected options and chips. No
    outer shadow: the log button sits in a cut-out of the tab bar and a shadow
    would spill past it. */
@@ -113,7 +114,9 @@
   background-image: none;
   -webkit-backdrop-filter: blur(8px) saturate(180%);
   backdrop-filter: blur(8px) saturate(180%);
-  box-shadow: inset 0 0 14px rgb(255 120 150 / 0.25);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 160 185 / 0.45),
+    inset 0 0 14px rgb(255 120 150 / 0.25);
 }
 
 /* iOS 26 home-screen apps size the viewport one status bar short of the
