@@ -86,6 +86,10 @@
     --chart-4: color-mix(in srgb, var(--palette-bordeaux) 75%, var(--palette-dark));
     --chart-5: color-mix(in srgb, var(--palette-bordeaux) 50%, var(--palette-dark));
     --radius: 0.25rem;
+    /* Height of the on-screen keyboard, set from main.tsx. Full-screen panels
+       pad their bottom by it so their lists end above the keyboard and stay
+       scrollable, instead of iOS panning the whole screen. */
+    --keyboard-inset: 0px;
     /* Space to leave at the top of the screen. iOS blurs content not just
        under the status bar but some way below it, so clear both. */
     --top-clearance: max(calc(env(safe-area-inset-top) + 1.75rem), 3.5rem);
