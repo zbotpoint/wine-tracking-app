@@ -120,49 +120,55 @@ export function Layout() {
         <nav
           aria-label="Main"
           className={cn(
-            'absolute inset-x-0 bottom-0 z-40 border-t bg-background/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg',
+            'absolute inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)]',
             typing && 'max-sm:hidden',
-  
-      )}
-      >
-        <div className="mx-auto grid h-16 max-w-3xl grid-cols-5 items-center px-2">
-          <TabLink to={browseTo('log')} label="Log" active={onBrowse && !wineView}>
-            <NotepadIcon className="size-[22px]" />
-          </TabLink>
-          <TabLink
-            to={browseTo('wines')}
-            label="Wines"
-            active={(onBrowse && wineView) || location.pathname.startsWith('/wines/')}
-          >
-            <GlassIcon className="size-[22px]" />
-          </TabLink>
-          <button
-            type="button"
-            aria-label="Log a wine"
-            onClick={openWinePicker}
-            className="mx-auto flex size-12 items-center justify-center rounded-full wine-accent text-primary-foreground transition-[filter] hover:brightness-125"
-          >
-            <Plus className="size-[22px]" strokeWidth={2.5} />
-          </button>
-          <TabLink to="/stats" label="Stats" active={location.pathname === '/stats'}>
-            <ChartBarIcon className="size-[22px]" />
-          </TabLink>
-          <Popover>
-            <PopoverTrigger asChild>
-              <button type="button" className={tabClass(false)}>
-                <UserIcon className="size-[22px]" />
-                Account
-              </button>
-            </PopoverTrigger>
-            <PopoverContent align="end" side="top" className="w-44 p-1">
-              <Button variant="ghost" className="w-full justify-start" onClick={signOut}>
-                <LogOut className="size-4" />
-                Sign out
-              </Button>
-            </PopoverContent>
-          </Popover>
-        </div>
-      </nav>
+          )}
+        >
+          {/* The frosted bar is its own layer with a round hole cut where the
+              log button sits, so that button shows the content behind it
+              rather than more frosting. */}
+          <div
+            aria-hidden
+            className="absolute inset-0 border-t bg-background/85 backdrop-blur-lg [mask-image:radial-gradient(circle_at_50%_32px,transparent_28px,black_29px)]"
+          />
+          <div className="relative mx-auto grid h-16 max-w-3xl grid-cols-5 items-center px-2">
+            <TabLink to={browseTo('log')} label="Log" active={onBrowse && !wineView}>
+              <NotepadIcon className="size-[22px]" />
+            </TabLink>
+            <TabLink
+              to={browseTo('wines')}
+              label="Wines"
+              active={(onBrowse && wineView) || location.pathname.startsWith('/wines/')}
+            >
+              <GlassIcon className="size-[22px]" />
+            </TabLink>
+            <button
+              type="button"
+              aria-label="Log a wine"
+              onClick={openWinePicker}
+              className="wine-liquid mx-auto flex size-12 items-center justify-center rounded-full text-primary-foreground transition-[filter] hover:brightness-125"
+            >
+              <Plus className="size-[22px]" strokeWidth={2.5} />
+            </button>
+            <TabLink to="/stats" label="Stats" active={location.pathname === '/stats'}>
+              <ChartBarIcon className="size-[22px]" />
+            </TabLink>
+            <Popover>
+              <PopoverTrigger asChild>
+                <button type="button" className={tabClass(false)}>
+                  <UserIcon className="size-[22px]" />
+                  Account
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="end" side="top" className="w-44 p-1">
+                <Button variant="ghost" className="w-full justify-start" onClick={signOut}>
+                  <LogOut className="size-4" />
+                  Sign out
+                </Button>
+              </PopoverContent>
+            </Popover>
+          </div>
+        </nav>
       )}
       <WinePicker
         open={winePickerOpen}
