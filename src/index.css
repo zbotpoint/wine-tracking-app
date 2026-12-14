@@ -86,10 +86,6 @@
     --chart-4: color-mix(in srgb, var(--palette-bordeaux) 75%, var(--palette-dark));
     --chart-5: color-mix(in srgb, var(--palette-bordeaux) 50%, var(--palette-dark));
     --radius: 0.25rem;
-    /* The visible area, kept up to date from the visual viewport in main.tsx
-       so full-screen panels stop above the on-screen keyboard. */
-    --visible-height: 100dvh;
-    --visible-top: 0px;
     /* Space to leave at the top of the screen. iOS blurs content not just
        under the status bar but some way below it, so clear both. */
     --top-clearance: max(calc(env(safe-area-inset-top) + 1.75rem), 3.5rem);

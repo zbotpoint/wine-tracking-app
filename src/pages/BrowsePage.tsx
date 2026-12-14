@@ -170,7 +170,7 @@ export function BrowsePage() {
               <DialogContent
                 aria-describedby={undefined}
                 showCloseButton={false}
-                className="max-sm:inset-x-0 max-sm:top-(--visible-top) max-sm:left-0 max-sm:flex max-sm:h-(--visible-height) max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:flex-col max-sm:rounded-none max-sm:px-4 max-sm:pt-(--top-clearance) max-sm:pb-0 max-sm:ring-0 max-sm:data-open:zoom-in-100 max-sm:data-closed:zoom-out-100"
+                className="max-sm:inset-0 max-sm:top-0 max-sm:left-0 max-sm:flex max-sm:h-dvh max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:flex-col max-sm:rounded-none max-sm:px-4 max-sm:pt-(--top-clearance) max-sm:pb-0 max-sm:ring-0 max-sm:data-open:zoom-in-100 max-sm:data-closed:zoom-out-100"
               >
                 <DialogHeader className="flex-row items-center justify-between">
                   <DialogTitle className="text-lg">Filters</DialogTitle>
