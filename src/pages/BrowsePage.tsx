@@ -42,7 +42,7 @@ import {
 } from '@/lib/schemas/filters'
 import { cn } from '@/lib/utils'
 
-const MIN_RATINGS = [5, 6, 7, 8, 9]
+const MIN_RATINGS = [6, 7, 8, 9]
 
 function wineMatches(wine: WineWithRefs, filters: BrowseFilters, q: string) {
   if (filters.colour && wine.colour !== filters.colour) return false
