@@ -1,15 +1,13 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/inter";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: 'Geist Variable', sans-serif;
-    --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+    --font-sans: 'Inter Variable', sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -50,126 +48,51 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Single committed dark theme on a neutral near-black. Accents come from the
-   approved palette: Bordeaux #661325, Gold #F8DE7E, Violet #8E4585,
-   Destructive #E34234. Surfaces step up in neutral greys. */
+/* Single committed theme built from the six approved palette colours:
+   One Dark #19100F, One Light #F7F6EA, Bordeaux #801818, Gold #F8DE7E,
+   Violet #8E4585, Destructive #E34234. Every other value is derived from
+   One Dark / One Light / Bordeaux via color-mix. */
 :root {
-    --palette-dark: #0B0B0C;
-    --palette-light: #F5F5F4;
-    --palette-bordeaux: #661325;
+    --palette-dark: #19100F;
+    --palette-light: #F7F6EA;
+    --palette-bordeaux: #801818;
     --palette-gold: #F8DE7E;
     --palette-violet: #8E4585;
 
     --background: var(--palette-dark);
     --foreground: var(--palette-light);
-    /* Surface ladder: page -> card/muted #161618 -> secondary/popover #1C1C1E
-       -> accent #232326. Stacked elements must never share a background. */
-    --card: #161618;
+    --card: color-mix(in srgb, var(--palette-dark) 96%, var(--palette-light));
     --card-foreground: var(--palette-light);
-    --popover: #1C1C1E;
+    /* Surface ladder: page 0% -> card 4% -> muted 8% -> secondary 12% ->
+       popover 14% light. Stacked elements must never share a background. */
+    --popover: color-mix(in srgb, var(--palette-dark) 86%, var(--palette-light));
     --popover-foreground: var(--palette-light);
     --primary: var(--palette-bordeaux);
-    --primary-foreground: #F7F6EA;
-    --secondary: #1C1C1E;
+    --primary-foreground: var(--palette-light);
+    --secondary: color-mix(in srgb, var(--palette-dark) 88%, var(--palette-light));
     --secondary-foreground: var(--palette-light);
-    --muted: #161618;
-    --muted-foreground: #A8A29E;
-    --accent: #232326;
+    --muted: color-mix(in srgb, var(--palette-dark) 92%, var(--palette-light));
+    --muted-foreground: color-mix(in srgb, var(--palette-light) 60%, transparent);
+    --accent: color-mix(in srgb, var(--palette-dark) 78%, var(--palette-bordeaux));
     --accent-foreground: var(--palette-light);
     --destructive: #E34234;
-    --border: color-mix(in srgb, var(--palette-light) 7%, transparent);
-    --input: color-mix(in srgb, var(--palette-light) 12%, transparent);
+    --border: color-mix(in srgb, var(--palette-light) 12%, transparent);
+    --input: color-mix(in srgb, var(--palette-light) 16%, transparent);
     --ring: var(--palette-bordeaux);
     --chart-1: color-mix(in srgb, var(--palette-bordeaux) 45%, var(--palette-light));
     --chart-2: color-mix(in srgb, var(--palette-bordeaux) 70%, var(--palette-light));
     --chart-3: var(--palette-bordeaux);
     --chart-4: color-mix(in srgb, var(--palette-bordeaux) 75%, var(--palette-dark));
     --chart-5: color-mix(in srgb, var(--palette-bordeaux) 50%, var(--palette-dark));
-    --radius: 0.25rem;
-    /* Height of the on-screen keyboard, set from main.tsx. Full-screen panels
-       pad their bottom by it so their lists end above the keyboard and stay
-       scrollable, instead of iOS panning the whole screen. */
-    --keyboard-inset: 0px;
-    /* Space to leave at the top of the screen. iOS blurs content not just
-       under the status bar but some way below it, so clear both. */
-    --top-clearance: max(calc(env(safe-area-inset-top) + 1.75rem), 3.5rem);
-    --sidebar: #161618;
+    --radius: 0.625rem;
+    --sidebar: color-mix(in srgb, var(--palette-dark) 96%, var(--palette-light));
     --sidebar-foreground: var(--palette-light);
     --sidebar-primary: var(--palette-bordeaux);
-    --sidebar-primary-foreground: #F7F6EA;
-    --sidebar-accent: #232326;
+    --sidebar-primary-foreground: var(--palette-light);
+    --sidebar-accent: color-mix(in srgb, var(--palette-dark) 78%, var(--palette-bordeaux));
     --sidebar-accent-foreground: var(--palette-light);
-    --sidebar-border: color-mix(in srgb, var(--palette-light) 7%, transparent);
+    --sidebar-border: color-mix(in srgb, var(--palette-light) 12%, transparent);
     --sidebar-ring: var(--palette-bordeaux);
-    /* Theme-dependent fills that aren't standard tokens. */
-    --accent-fill: rgb(138 22 46 / 0.65);
-    --accent-fill-deep: rgb(103 19 37 / 0.65);
-    --grape-empty: #2E2E30;
-}
-
-/* Light mode, chosen on the Preferences page (dark is the default). Same
-   accents; the surfaces flip to warm off-whites, and the translucent accent
-   fills get more opaque so light text on them stays readable. */
-:root.light {
-    --background: #FAFAF9;
-    --foreground: #0B0B0C;
-    --card: #F2F1EF;
-    --card-foreground: #0B0B0C;
-    --popover: #FFFFFF;
-    --popover-foreground: #0B0B0C;
-    --secondary: #ECEAE7;
-    --secondary-foreground: #0B0B0C;
-    --muted: #F2F1EF;
-    --muted-foreground: #6B6560;
-    --accent: #E7E5E2;
-    --accent-foreground: #0B0B0C;
-    --border: color-mix(in srgb, #0B0B0C 10%, transparent);
-    --input: color-mix(in srgb, #0B0B0C 14%, transparent);
-    --sidebar: #F2F1EF;
-    --sidebar-foreground: #0B0B0C;
-    --sidebar-accent: #E7E5E2;
-    --sidebar-accent-foreground: #0B0B0C;
-    --sidebar-border: color-mix(in srgb, #0B0B0C 10%, transparent);
-    --accent-fill: rgb(138 22 46 / 0.9);
-    --accent-fill-deep: rgb(103 19 37 / 0.92);
-    --grape-empty: #DDD9D4;
-}
-
-/* Accent fills as a pane of wine: an even, partly see-through red (mixed a
-   little towards the page colour) over a light blur, with a hairline pink
-   outline and a soft inner glow.
-   Used for the log button, accent buttons, selected options and chips. No
-   outer shadow: the log button sits in a cut-out of the tab bar and a shadow
-   would spill past it. */
-@utility wine-accent {
-  background-color: var(--accent-fill);
-  background-image: none;
-  -webkit-backdrop-filter: blur(8px) saturate(180%);
-  backdrop-filter: blur(8px) saturate(180%);
-  box-shadow: inset 0 0 14px rgb(255 120 150 / 0.25);
-  position: relative;
-
-  /* The hairline is a real border on an overlay rather than a box-shadow: a
-     0.5px shadow is anti-aliased and comes out lopsided when the element sits
-     on a fractional pixel, while borders snap evenly to device pixels. */
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border: 0.5px solid rgb(255 160 185 / 0.25);
-    border-radius: inherit;
-    pointer-events: none;
-  }
-}
-
-/* iOS 26 home-screen apps size the viewport one status bar short of the
-   screen (WebKit bug 301108), leaving the bottom of the screen unpainted.
-   Growing the page by the top inset makes iOS extend the viewport; min() with
-   100lvh keeps it from overshooting once the bug is fixed. */
-@media (display-mode: standalone) {
-  html {
-    min-height: min(100lvh, calc(100% + env(safe-area-inset-top)));
-  }
 }
 
 @layer base {
@@ -182,17 +105,5 @@
   html {
     @apply font-sans;
     color-scheme: dark;
-    }
-  html.light {
-    color-scheme: light;
-    }
-  /* Only the app's own content area and lists scroll. The page itself must
-     not: it's a little taller than the screen in the iOS home-screen app (see
-     above), and iOS would otherwise hand list drags to it and move the whole
-     screen. */
-  html,
-  body {
-    overflow: hidden;
-    overscroll-behavior: none;
     }
 }

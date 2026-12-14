@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Navigate, useLocation } from 'react-router'
+import { Wine } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { FieldError } from '@/components/field-error'
-import { GlassIcon } from '@/components/wine-bits'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
 
@@ -36,57 +37,44 @@ export function LoginPage() {
     }
   }
 
-  // Underlined fields with no fill: the form reads as text on the page.
-  const fieldClass =
-    'h-12 rounded-none border-0 border-b border-foreground/15 bg-transparent px-0 text-lg focus-visible:border-foreground/60 focus-visible:ring-0'
-
   return (
-    // Anchored near the top rather than centred, so the iPhone keyboard
-    // doesn't cover the fields (the page itself doesn't scroll). Sized like
-    // the app shell (see layout.tsx), so the Sign in bar at the bottom reaches
-    // the real bottom edge.
-    <div className="fixed inset-x-0 top-0 h-dvh [@media(display-mode:standalone)]:h-[100vh] bg-background px-6 pt-[calc(var(--top-clearance)+3rem)]">
-      <div className="mx-auto w-full max-w-sm space-y-14">
-        <div className="space-y-5">
-          <GlassIcon className="size-11 text-primary" />
-          <h1 className="text-5xl leading-none font-bold tracking-[-0.045em]">Wine Log</h1>
-        </div>
-        <form onSubmit={onSubmit} className="space-y-8">
-          <div className="space-y-1">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className={fieldClass}
-            />
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="password">Password</Label>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className={fieldClass}
-            />
-          </div>
-          <FieldError message={error ?? undefined} />
-          <Button
-            type="submit"
-            variant="ghost"
-            className="absolute inset-x-0 bottom-0 h-auto rounded-none border-0 bg-primary pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-base text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground"
-            disabled={submitting}
-          >
-            {submitting ? 'Signing in…' : 'Sign in'}
-          </Button>
-        </form>
-      </div>
+    <div className="flex min-h-svh items-center justify-center bg-background p-4">
+      <Card className="w-full max-w-sm">
+        <CardHeader className="text-center">
+          <Wine className="mx-auto size-8 text-chart-1" />
+          <CardTitle>Wine Log</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={onSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+            <FieldError message={error ?? undefined} />
+            <Button type="submit" className="w-full" disabled={submitting}>
+              {submitting ? 'Signing in…' : 'Sign in'}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   )
 }

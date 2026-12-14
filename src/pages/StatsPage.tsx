@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Select,
   SelectContent,
@@ -20,10 +21,8 @@ import {
   topCountry,
   topRegion,
   topVarietal,
-  vintageHistogram,
   type TopGroup,
 } from '@/lib/stats'
-import { cn } from '@/lib/utils'
 
 export function StatsPage() {
   const userId = useUserId()
@@ -40,7 +39,6 @@ export function StatsPage() {
   )
 
   const histogram = useMemo(() => ratingHistogram(tastings), [tastings])
-  const vintages = useMemo(() => vintageHistogram(tastings), [tastings])
   const summary = useMemo(() => summarize(tastings), [tastings])
   const bestRegion = useMemo(() => topRegion(tastings), [tastings])
   // Stats stay presentation-free; the flag is prepended at render time.
@@ -57,7 +55,7 @@ export function StatsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-4xl font-bold tracking-[-0.04em]">Stats</h1>
+        <h1 className="text-xl font-semibold">Stats</h1>
         <Select
           value={selectedUser ?? undefined}
           onValueChange={(user) =>
@@ -67,7 +65,7 @@ export function StatsPage() {
           <SelectTrigger size="sm">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent position="popper" align="end">
+          <SelectContent>
             {profiles.map((profile) => (
               <SelectItem key={profile.id} value={profile.id}>
                 {profile.id === userId ? 'Me' : profile.display_name}
@@ -78,7 +76,7 @@ export function StatsPage() {
       </div>
 
       {tastings.length === 0 ? (
-        <p className="py-20 text-center text-muted-foreground">
+        <p className="rounded-lg border border-dashed bg-card py-16 text-center text-muted-foreground">
           No tastings logged yet.
         </p>
       ) : (
@@ -99,38 +97,15 @@ export function StatsPage() {
             <StatTile label="Favourite colour" value={summary.favouriteColour ?? '–'} />
           </div>
 
-          <section className="space-y-4 border-t pt-5">
-            <div className="space-y-1">
-              <h2 className="font-semibold">Ratings</h2>
-              <p className="text-sm text-muted-foreground">How often each rating was given</p>
-            </div>
-            <Histogram
-              noun="Rating"
-              bars={histogram.map((count, i) => ({ label: String(i + 1), count, showLabel: true }))}
-            />
-          </section>
-
-          {vintages.length > 0 && (
-            <section className="space-y-4 border-t pt-5">
-              <div className="space-y-1">
-                <h2 className="font-semibold">Vintages</h2>
-                <p className="text-sm text-muted-foreground">How many tastings came from each year</p>
-              </div>
-              <Histogram
-                noun="Vintage"
-                bars={vintages.map(({ vintage, count }, i) => ({
-                  label: String(vintage),
-                  count,
-                  // Long ranges label only the ends and every fifth year.
-                  showLabel:
-                    vintages.length <= 12 ||
-                    i === 0 ||
-                    i === vintages.length - 1 ||
-                    vintage % 5 === 0,
-                }))}
-              />
-            </section>
-          )}
+          <Card>
+            <CardHeader>
+              <CardTitle>Ratings</CardTitle>
+              <CardDescription>How often each rating was given</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <RatingHistogram counts={histogram} />
+            </CardContent>
+          </Card>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <TopCard title="Top country" group={bestCountry} />
@@ -152,31 +127,24 @@ export function StatsPage() {
 
 function StatTile({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="border-t pt-3">
-      <p className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
-        {label}
-      </p>
+    <div className="rounded-lg border bg-card p-3">
+      <p className="text-xs text-muted-foreground">{label}</p>
       <p className="text-2xl font-semibold tabular-nums">{value}</p>
     </div>
   )
 }
 
-function Histogram({
-  noun,
-  bars,
-}: {
-  noun: string
-  bars: { label: string; count: number; showLabel: boolean }[]
-}) {
-  const max = Math.max(...bars.map((bar) => bar.count), 1)
+function RatingHistogram({ counts }: { counts: number[] }) {
+  const max = Math.max(...counts, 1)
   return (
-    <div className="flex h-36 items-end gap-0.5" role="img" aria-label={`${noun} histogram`}>
-      {bars.map(({ label, count, showLabel }) => {
+    <div className="flex h-36 items-end gap-0.5" role="img" aria-label="Rating histogram">
+      {counts.map((count, i) => {
+        const rating = i + 1
         return (
           <div
-            key={label}
-            className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1"
-            aria-label={`${noun} ${label}: ${count} tasting${count === 1 ? '' : 's'}`}
+            key={rating}
+            className="group flex h-full flex-1 flex-col items-center justify-end gap-1"
+            aria-label={`Rating ${rating}: ${count} tasting${count === 1 ? '' : 's'}`}
           >
             <span className="text-xs tabular-nums text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
               {count}
@@ -189,14 +157,7 @@ function Histogram({
             ) : (
               <div className="h-px w-full max-w-8 bg-border" />
             )}
-            <span
-              className={cn(
-                'text-xs whitespace-nowrap tabular-nums text-muted-foreground',
-                !showLabel && 'invisible',
-              )}
-            >
-              {label}
-            </span>
+            <span className="text-xs tabular-nums text-muted-foreground">{rating}</span>
           </div>
         )
       })}
@@ -206,11 +167,11 @@ function Histogram({
 
 function TopCard({ title, group }: { title: string; group: TopGroup | null }) {
   return (
-    <div className="space-y-1 border-t pt-3">
-      <h2 className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
-        {title}
-      </h2>
-      <div>
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
+      </CardHeader>
+      <CardContent>
         {group ? (
           <>
             <p className="text-lg font-semibold">{group.label}</p>
@@ -222,7 +183,7 @@ function TopCard({ title, group }: { title: string; group: TopGroup | null }) {
         ) : (
           <p className="text-sm text-muted-foreground">Not enough data yet</p>
         )}
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   )
 }

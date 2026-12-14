@@ -1,40 +1,25 @@
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { ListFilter, Search, X } from 'lucide-react'
+import { FilterX, Grape, NotebookPen, Search, Wine } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { Skeleton } from '@/components/ui/skeleton'
-import { FilterSelect } from '@/components/filter-select'
 import {
-  ColourGlass,
-  FlavourBadge,
-  GlassIcon,
-  GrapeIcon,
-  GrapeRow,
-} from '@/components/wine-bits'
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Skeleton } from '@/components/ui/skeleton'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { FilterSelect } from '@/components/filter-select'
+import { ColourGlass, ColourVarietalLine, FlavourBadge, GrapeScore } from '@/components/wine-bits'
 import { useUserId } from '@/lib/auth'
 import { formatRelativeDate } from '@/lib/dates'
-import {
-  COLOUR_HEX,
-  COLOUR_LABELS,
-  COLOUR_TEXT_CLASSES,
-  COLOURS,
-  countryFlag,
-  formatCountry,
-} from '@/lib/labels'
+import { COLOURS, countryFlag, formatCountry, formatWineTitle } from '@/lib/labels'
 import { signedUrlsQuery } from '@/lib/photos'
-import { getRatingScale } from '@/lib/preferences'
-import { countriesQuery, regionsQuery, varietalsQuery } from '@/lib/queries/lookups'
+import { countriesQuery, profilesQuery, regionsQuery, varietalsQuery } from '@/lib/queries/lookups'
 import { tastingsQuery, type TastingWithWine, type WineWithRefs } from '@/lib/queries/tastings'
 import {
   DEFAULT_FILTERS,
@@ -42,9 +27,8 @@ import {
   parseFilters,
   type BrowseFilters,
 } from '@/lib/schemas/filters'
-import { cn } from '@/lib/utils'
 
-const MIN_RATINGS = [6, 7, 8, 9]
+const ANY = 'any'
 
 function wineMatches(wine: WineWithRefs, filters: BrowseFilters, q: string) {
   if (filters.colour && wine.colour !== filters.colour) return false
@@ -61,9 +45,9 @@ export function BrowsePage() {
   const userId = useUserId()
   const [searchParams, setSearchParams] = useSearchParams()
   const filters = useMemo(() => parseFilters(searchParams), [searchParams])
-  const [searchOpen, setSearchOpen] = useState(filters.q !== '')
 
   const { data: tastings, isPending } = useQuery(tastingsQuery)
+  const { data: profiles = [] } = useQuery(profilesQuery)
   const { data: countries = [] } = useQuery(countriesQuery)
   const { data: regions = [] } = useQuery(regionsQuery)
   const { data: varietals = [] } = useQuery(varietalsQuery)
@@ -72,23 +56,17 @@ export function BrowsePage() {
     setSearchParams(filtersToParams({ ...filters, ...partial }), { replace: true })
   }
 
-  const ownerId =
-    filters.owner === 'me'
-      ? userId
-      : filters.owner === 'all' || filters.owner === 'others'
-        ? null
-        : filters.owner
+  const ownerId = filters.owner === 'me' ? userId : filters.owner === 'all' ? null : filters.owner
   const q = filters.q.trim().toLowerCase()
 
   const filtered = useMemo(() => {
     if (!tastings) return []
     return tastings.filter((t) => {
       if (ownerId && t.user_id !== ownerId) return false
-      if (filters.owner === 'others' && t.user_id === userId) return false
       if (filters.minRating && (t.rating == null || t.rating < filters.minRating)) return false
       return wineMatches(t.wine, filters, q)
     })
-  }, [tastings, filters, ownerId, userId, q])
+  }, [tastings, filters, ownerId, q])
 
   const photoPaths = useMemo(
     () => [...new Set(filtered.map((t) => t.photo_path).filter((p): p is string => p != null))],
@@ -96,13 +74,8 @@ export function BrowsePage() {
   )
   const { data: photoUrls = {} } = useQuery(signedUrlsQuery(photoPaths))
 
-  const activeFilterCount = [
-    filters.colour,
-    filters.country,
-    filters.region,
-    filters.varietal,
-    filters.minRating,
-  ].filter((value) => value != null).length
+  const hasActiveFilters =
+    filtersToParams({ ...filters, view: DEFAULT_FILTERS.view }).size > 0
 
   // Filters only offer values that actually appear in the logged wines —
   // there's no point scrolling past 40 countries to reach the six in use.
@@ -126,175 +99,137 @@ export function BrowsePage() {
   const regionOptions = regions
     .filter((r) => used.regions.has(r.id))
     .filter((r) => !filters.country || r.country_code === filters.country)
-    .map((region) => ({
-      value: region.id,
-      label: `${region.name} ${countryFlag(region.country_code)}`,
-    }))
+    .map((region) => ({ value: region.id, label: region.name }))
 
   const varietalOptions = varietals
     .filter((v) => used.varietals.has(v.id))
     .map((varietal) => ({ value: varietal.id, label: varietal.name }))
 
   return (
-    <div className="space-y-5">
-      <div className="space-y-1">
-        <div className="flex items-center justify-between gap-2">
-          <h1 className="text-4xl font-bold tracking-[-0.04em]">
-            {filters.view === 'log' ? 'Log' : 'Wines'}
-          </h1>
-          <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-11"
-              aria-label={searchOpen ? 'Close search' : 'Search'}
-              aria-expanded={searchOpen}
-              onClick={() => {
-                if (searchOpen) update({ q: '' })
-                setSearchOpen(!searchOpen)
-              }}
-            >
-              {searchOpen ? <X className="size-5" /> : <Search className="size-5" />}
-            </Button>
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button variant="outline" className="h-9 pr-3.5 pl-3">
-                  <ListFilter className="size-4" />
-                  Filters
-                  {activeFilterCount > 0 && (
-                    <span className="flex size-[18px] items-center justify-center rounded-sm bg-foreground text-[11px] font-semibold text-background tabular-nums">
-                      {activeFilterCount}
-                    </span>
-                  )}
-                </Button>
-              </DialogTrigger>
-              {/* Full screen on phones; a centred dialog from `sm` up. */}
-              <DialogContent
-                aria-describedby={undefined}
-                showCloseButton={false}
-                className="max-sm:inset-0 max-sm:top-0 max-sm:left-0 max-sm:flex max-sm:h-dvh max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:flex-col max-sm:rounded-none max-sm:px-4 max-sm:pt-(--top-clearance) max-sm:pb-0 max-sm:ring-0 max-sm:data-open:zoom-in-100 max-sm:data-closed:zoom-out-100"
-              >
-                <DialogHeader className="flex-row items-center justify-between">
-                  <DialogTitle className="text-lg">Filters</DialogTitle>
-                  <DialogClose asChild>
-                    <Button variant="ghost" size="icon" className="-mr-2 size-11" aria-label="Close">
-                      <X className="size-5" />
-                    </Button>
-                  </DialogClose>
-                </DialogHeader>
-                <div className="flex flex-col border-t">
-                  <ChoiceRow
-                    label="Colour"
-                    anyLabel="Any colour"
-                    value={filters.colour}
-                    options={COLOURS.map((colour) => ({
-                      value: colour,
-                      node: <ColourGlass colour={colour} withLabel />,
-                    }))}
-                    onChange={(colour) => update({ colour })}
-                  />
-                  <FilterSelect
-                    label="Country"
-                    anyLabel="Any country"
-                    value={filters.country}
-                    options={countryOptions}
-                    onChange={(country) => update({ country, region: null })}
-                  />
-                  <FilterSelect
-                    label="Region"
-                    anyLabel="Any region"
-                    value={filters.region}
-                    options={regionOptions}
-                    onChange={(region) => update({ region })}
-                  />
-                  <FilterSelect
-                    label="Varietal"
-                    anyLabel="Any varietal"
-                    value={filters.varietal}
-                    options={varietalOptions}
-                    onChange={(varietal) => update({ varietal })}
-                  />
-                  <ChoiceRow
-                    label="Rating"
-                    anyLabel="Any rating"
-                    value={filters.minRating}
-                    options={MIN_RATINGS.map((rating) => ({
-                      value: rating,
-                      node: (
-                        <span className="inline-flex items-center gap-1">
-                          {rating}+ <GrapeIcon className="size-3.5 text-[#8E4585]" />
-                        </span>
-                      ),
-                    }))}
-                    onChange={(minRating) => update({ minRating })}
-                  />
-                </div>
-                <DialogFooter className="flex-col sm:flex-col max-sm:-mx-4 max-sm:mt-auto">
-                  {activeFilterCount > 0 && (
-                    <Button
-                      className="h-12 w-full text-base max-sm:rounded-none"
-                      onClick={() =>
-                        update({
-                          colour: DEFAULT_FILTERS.colour,
-                          country: DEFAULT_FILTERS.country,
-                          region: DEFAULT_FILTERS.region,
-                          varietal: DEFAULT_FILTERS.varietal,
-                          minRating: DEFAULT_FILTERS.minRating,
-                        })
-                      }
-                    >
-                      Clear all
-                    </Button>
-                  )}
-                  <DialogClose asChild>
-                    <Button variant="ghost" className="h-12 w-full border-foreground/20 bg-transparent text-base text-foreground hover:bg-accent max-sm:h-auto max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pt-4 max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))]">
-                      Done
-                    </Button>
-                  </DialogClose>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-          </div>
-        </div>
-
-        <div className="flex gap-5" role="group" aria-label="Whose wines">
-          {(
-            [
-              ['me', 'My wines'],
-              ['others', 'Everyone else'],
-            ] as const
-          ).map(([owner, label]) => (
-            <button
-              key={owner}
-              type="button"
-              aria-pressed={filters.owner === owner}
-              onClick={() => update({ owner })}
-              className={cn(
-                'h-9 font-mono text-xs tracking-[0.06em] uppercase transition-colors',
-                filters.owner === owner
-                  ? 'text-foreground underline decoration-2 underline-offset-[6px]'
-                  : 'text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {searchOpen && (
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <div className="relative w-full max-w-xs">
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            autoFocus
             value={filters.q}
             onChange={(e) => update({ q: e.target.value })}
             placeholder="Search wines…"
-            aria-label="Search wines"
-            className="h-11 pl-10"
+            className="pl-8"
           />
         </div>
-      )}
+        {hasActiveFilters && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="shrink-0"
+            onClick={() =>
+              setSearchParams(filtersToParams({ ...DEFAULT_FILTERS, view: filters.view }), {
+                replace: true,
+              })
+            }
+          >
+            <FilterX className="size-4" />
+            Clear
+          </Button>
+        )}
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          size="sm"
+          className="ml-auto shrink-0"
+          value={filters.view}
+          onValueChange={(view) => {
+            if (view) update({ view: view as BrowseFilters['view'] })
+          }}
+        >
+          <ToggleGroupItem value="log" className="px-3">
+            <NotebookPen className="size-4" />
+            Log
+          </ToggleGroupItem>
+          <ToggleGroupItem value="wines" className="px-3">
+            <Wine className="size-4" />
+            Wines
+          </ToggleGroupItem>
+        </ToggleGroup>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Select value={filters.owner} onValueChange={(owner) => update({ owner })}>
+          <SelectTrigger size="sm" className="shrink-0">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="w-[var(--radix-select-trigger-width)] min-w-0">
+            <SelectItem value="me">My wines</SelectItem>
+            <SelectItem value="all">Everyone</SelectItem>
+            {profiles
+              .filter((p) => p.id !== userId)
+              .map((p) => (
+                <SelectItem key={p.id} value={p.id}>
+                  {p.display_name}
+                </SelectItem>
+              ))}
+          </SelectContent>
+        </Select>
+        <Select
+          value={filters.colour ?? ''}
+          onValueChange={(colour) =>
+            update({ colour: colour === ANY ? null : (colour as BrowseFilters['colour']) })
+          }
+        >
+          <SelectTrigger size="sm" className="shrink-0">
+            <SelectValue placeholder="Colour" />
+          </SelectTrigger>
+          <SelectContent className="w-[var(--radix-select-trigger-width)] min-w-0">
+            <SelectItem value={ANY}>Any colour</SelectItem>
+            {COLOURS.map((colour) => (
+              <SelectItem key={colour} value={colour}>
+                <ColourGlass colour={colour} withLabel />
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <FilterSelect
+          label="Country"
+          anyLabel="Any country"
+          value={filters.country}
+          options={countryOptions}
+          onChange={(country) => update({ country, region: null })}
+        />
+        <FilterSelect
+          label="Region"
+          anyLabel="Any region"
+          value={filters.region}
+          options={regionOptions}
+          onChange={(region) => update({ region })}
+        />
+        <FilterSelect
+          label="Varietal"
+          anyLabel="Any varietal"
+          value={filters.varietal}
+          options={varietalOptions}
+          onChange={(varietal) => update({ varietal })}
+        />
+        <Select
+          value={filters.minRating != null ? String(filters.minRating) : ''}
+          onValueChange={(minRating) =>
+            update({ minRating: minRating === ANY ? null : Number(minRating) })
+          }
+        >
+          <SelectTrigger size="sm" className="shrink-0">
+            <SelectValue placeholder="Rating" />
+          </SelectTrigger>
+          <SelectContent className="w-[var(--radix-select-trigger-width)] min-w-0">
+            <SelectItem value={ANY}>Any rating</SelectItem>
+            {[9, 8, 7, 6, 5].map((rating) => (
+              <SelectItem key={rating} value={String(rating)}>
+                <span className="inline-flex items-center gap-1">
+                  {rating}+ <Grape className="size-3.5 text-[#8E4585]" />
+                </span>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
 
       {isPending ? (
         <div className="space-y-3">
@@ -303,7 +238,7 @@ export function BrowsePage() {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="py-20 text-center">
+        <div className="rounded-lg border border-dashed bg-card py-16 text-center">
           <p className="text-muted-foreground">
             {tastings?.length === 0
               ? 'No wines logged yet. Log your first one!'
@@ -318,58 +253,8 @@ export function BrowsePage() {
       ) : filters.view === 'log' ? (
         <TastingFeed tastings={filtered} photoUrls={photoUrls} />
       ) : (
-        <WineGrid tastings={filtered} photoUrls={photoUrls} />
+        <WineGrid tastings={filtered} />
       )}
-    </div>
-  )
-}
-
-// A filters-panel row whose options are all visible as buttons. Tapping the
-// selected option again clears it, as does "Any".
-function ChoiceRow<T extends string | number>({
-  label,
-  anyLabel,
-  value,
-  options,
-  onChange,
-}: {
-  label: string
-  anyLabel: string
-  value: T | null
-  options: { value: T; node: ReactNode }[]
-  onChange: (value: T | null) => void
-}) {
-  const choiceClass = (selected: boolean) =>
-    cn(
-      'flex h-9 items-center rounded-[0.5rem] px-3 text-sm font-medium transition-colors',
-      selected
-        ? 'wine-accent text-primary-foreground'
-        : 'text-muted-foreground hover:bg-accent hover:text-foreground',
-    )
-  return (
-    <div className="space-y-3 border-b py-4" role="group" aria-label={label}>
-      <p className="text-base">{label}</p>
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          aria-pressed={value === null}
-          className={choiceClass(value === null)}
-          onClick={() => onChange(null)}
-        >
-          {anyLabel}
-        </button>
-        {options.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={option.value === value}
-            className={choiceClass(option.value === value)}
-            onClick={() => onChange(option.value === value ? null : option.value)}
-          >
-            {option.node}
-          </button>
-        ))}
-      </div>
     </div>
   )
 }
@@ -401,12 +286,7 @@ function OriginLine({ wine }: { wine: WineWithRefs }) {
 
   if (!single) return null
   return (
-    // overflow-hidden: the invisible measuring copy is wider than the line by
-    // design and would otherwise widen the page.
-    <p
-      ref={containerRef}
-      className="relative overflow-hidden text-[15px] leading-snug text-muted-foreground"
-    >
+    <p ref={containerRef} className="relative text-sm text-muted-foreground">
       <span ref={measureRef} aria-hidden className="invisible absolute whitespace-nowrap">
         {single}
       </span>
@@ -422,9 +302,6 @@ function OriginLine({ wine }: { wine: WineWithRefs }) {
   )
 }
 
-// Small monospaced caps used for metadata lines.
-const META_CLASS = 'font-mono text-[11px] leading-4 tracking-[0.08em] text-muted-foreground uppercase'
-
 function TastingFeed({
   tastings,
   photoUrls,
@@ -432,94 +309,83 @@ function TastingFeed({
   tastings: TastingWithWine[]
   photoUrls: Record<string, string>
 }) {
-  // Read on render: it's changed on the Preferences page, a different route.
-  const ratingScale = getRatingScale()
   return (
-    <ul className="space-y-14">
+    <ul className="space-y-3">
       {tastings.map((t) => {
         const photoUrl = t.photo_path ? photoUrls[t.photo_path] : undefined
-        const varietals = t.wine.wine_varietals.map((wv) => wv.varietal.name).join(', ')
-        const wineHex = t.wine.colour ? COLOUR_HEX[t.wine.colour] : '#A8A29E'
         return (
           <li key={t.id}>
             <Link
               to={`/wines/${t.wine_id}`}
-              className={cn(
-                'block transition-opacity hover:opacity-90',
-                // Without a photo, a thin line in the wine's colour with a
-                // faint glow fading down from it, like the form sections.
-                !photoUrl && '-mx-4 border-t px-4 pt-5',
-              )}
-              style={
-                photoUrl
-                  ? undefined
-                  : {
-                      borderTopColor: `${wineHex}66`,
-                      backgroundImage: `linear-gradient(to bottom, ${wineHex}0d, transparent 7rem)`,
-                    }
-              }
+              className="block overflow-hidden rounded-lg border bg-card transition-colors hover:bg-accent/50"
             >
-              {photoUrl && (
-                <img
-                  src={photoUrl}
-                  alt=""
-                  className="-mx-4 mb-4 h-72 w-[calc(100%+2rem)] max-w-none object-cover sm:mx-0 sm:w-full sm:rounded-2xl"
-                />
-              )}
-              <div className={cn('flex items-center justify-between gap-3', META_CLASS)}>
-                <span className="truncate">
-                  {t.profile.display_name} — {formatRelativeDate(t.consumed_on)}
-                </span>
-                {(t.wine.colour || t.wine.vintage) && (
-                  <span className="flex shrink-0 items-center gap-1.5">
-                    {t.wine.colour && (
-                      <>
-                        <GlassIcon
-                          className={cn('size-3.5', COLOUR_TEXT_CLASSES[t.wine.colour])}
-                        />
-                        {COLOUR_LABELS[t.wine.colour]}
-                      </>
-                    )}
-                    {t.wine.colour && t.wine.vintage && ' · '}
-                    {t.wine.vintage}
-                  </span>
-                )}
-              </div>
-              <h2 className="mt-2.5 text-[30px] leading-[1.1] font-bold tracking-[-0.035em] text-foreground">
-                {t.wine.name}
-              </h2>
-              <div className="mt-1.5 space-y-0.5">
-                <OriginLine wine={t.wine} />
-                {varietals && (
-                  <p className="text-[15px] leading-snug text-muted-foreground">{varietals}</p>
-                )}
-              </div>
-              {t.notes && (
-                <p className="mt-4 line-clamp-3 text-base whitespace-pre-wrap text-foreground/90">
-                  {t.notes}
-                </p>
-              )}
-              {t.rating != null && (
-                <p
-                  className="mt-4 flex items-center gap-3.5"
-                  aria-label={`Rated ${t.rating} out of 10`}
-                >
-                  <span
-                    aria-hidden
-                    className="text-[40px] leading-none font-light tracking-[-0.04em] text-foreground tabular-nums"
-                  >
-                    {t.rating}
-                  </span>
-                  {ratingScale === 'grapes' && <GrapeRow rating={t.rating} />}
-                </p>
-              )}
-              {t.tasting_flavours.length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {t.tasting_flavours.map((tf) => (
-                    <FlavourBadge key={tf.flavour.id} name={tf.flavour.name} />
-                  ))}
+              {photoUrl ? (
+                <div className="relative">
+                  <img src={photoUrl} alt="" className="h-64 w-full object-cover" />
+                  <div className="absolute inset-x-0 top-0 flex items-baseline gap-2 bg-gradient-to-b from-black/60 to-transparent px-3 pt-2 pb-8">
+                    <span className="text-sm font-medium text-white">
+                      {t.profile.display_name}
+                    </span>
+                    <span className="text-xs text-white/70">
+                      {formatRelativeDate(t.consumed_on)}
+                    </span>
+                  </div>
                 </div>
-              )}
+              ) : null}
+              <div className="p-4 pb-6">
+                {!photoUrl && (
+                  <p className="mb-3 flex items-baseline gap-2 text-sm font-medium text-muted-foreground">
+                    {t.profile.display_name}
+                    <span className="text-xs font-normal">
+                      {formatRelativeDate(t.consumed_on)}
+                    </span>
+                  </p>
+                )}
+                <div className="space-y-1">
+                  <p className="text-lg font-semibold text-foreground">
+                    {formatWineTitle(t.wine)}
+                  </p>
+                  <OriginLine wine={t.wine} />
+                  <ColourVarietalLine
+                    colour={t.wine.colour}
+                    varietals={t.wine.wine_varietals}
+                    className="flex text-sm text-muted-foreground"
+                  />
+                </div>
+                {t.notes && (
+                  <p className="mt-8 line-clamp-3 text-sm whitespace-pre-wrap text-foreground">
+                    {t.notes}
+                  </p>
+                )}
+                {t.rating != null && (
+                  <p
+                    className="mt-8 flex items-center gap-3"
+                    aria-label={`Rated ${t.rating} out of 10`}
+                  >
+                    <span className="flex items-center gap-0.5">
+                      {Array.from({ length: 10 }, (_, i) => (
+                        <Grape
+                          key={i}
+                          className={
+                            i < t.rating!
+                              ? 'size-6 text-[#8E4585]'
+                              : 'size-6 text-foreground opacity-40'
+                          }
+                          aria-hidden
+                        />
+                      ))}
+                    </span>
+                    <span className="text-xl text-foreground">{t.rating}</span>
+                  </p>
+                )}
+                {t.tasting_flavours.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {t.tasting_flavours.map((tf) => (
+                      <FlavourBadge key={tf.flavour.id} name={tf.flavour.name} />
+                    ))}
+                  </div>
+                )}
+              </div>
             </Link>
           </li>
         )
@@ -528,13 +394,7 @@ function TastingFeed({
   )
 }
 
-function WineGrid({
-  tastings,
-  photoUrls,
-}: {
-  tastings: TastingWithWine[]
-  photoUrls: Record<string, string>
-}) {
+function WineGrid({ tastings }: { tastings: TastingWithWine[] }) {
   // Group the filtered tastings by wine; a wine shows if any tasting matched.
   const wines = useMemo(() => {
     const byWine = new Map<string, { wine: WineWithRefs; tastings: TastingWithWine[] }>()
@@ -547,7 +407,7 @@ function WineGrid({
   }, [tastings])
 
   return (
-    <ul className="divide-y border-b">
+    <ul className="space-y-2">
       {wines.map(({ wine, tastings: wineTastings }) => {
         const ratings = wineTastings
           .map((t) => t.rating)
@@ -555,83 +415,42 @@ function WineGrid({
         const avg =
           ratings.length > 0 ? ratings.reduce((sum, r) => sum + r, 0) / ratings.length : null
         const latest = wineTastings[0]
-        const photoPath = wineTastings.find((t) => t.photo_path && photoUrls[t.photo_path])
-          ?.photo_path
-        // Keep the detail line short: a blend is just "Blend".
-        const varietals =
-          wine.wine_varietals.length > 1 ? 'Blend' : wine.wine_varietals[0]?.varietal.name
+        const varietals = wine.wine_varietals.map((wv) => wv.varietal.name).join(', ')
         return (
           <li key={wine.id}>
             <Link
               to={`/wines/${wine.id}`}
-              className="flex items-center gap-3.5 py-4 transition-opacity hover:opacity-90"
+              className="flex items-center gap-4 rounded-lg border bg-card p-4 transition-colors hover:bg-accent/50"
             >
-              {photoPath ? (
-                <img
-                  src={photoUrls[photoPath]}
-                  alt=""
-                  className="size-16 shrink-0 rounded-xl object-cover"
-                />
+              {wine.colour ? (
+                <ColourGlass colour={wine.colour} className="size-10" />
               ) : (
-                <span className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-muted">
-                  <GlassIcon
-                    className={cn(
-                      'size-7',
-                      wine.colour ? COLOUR_TEXT_CLASSES[wine.colour] : 'text-muted-foreground',
-                    )}
-                  />
-                </span>
+                <Wine className="size-10 shrink-0 text-muted-foreground" />
               )}
               <div className="min-w-0 flex-1 space-y-0.5">
-                <p className="truncate text-lg leading-snug font-bold tracking-[-0.02em]">
-                  {wine.name}
-                </p>
-                {/* Producer, the most specific place, then the country's flag.
-                    The producer is capped so the place still shows, the place
-                    truncates next, and the flag never shrinks. */}
-                <p className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
-                  {wine.producer && (
-                    <span className="max-w-[55%] shrink-0 truncate">{wine.producer}</span>
-                  )}
-                  {wine.producer && (wine.subregion || wine.region) && (
-                    <span className="shrink-0">·</span>
-                  )}
-                  {(wine.subregion || wine.region) && (
-                    <span className="min-w-0 truncate">
-                      {(wine.subregion ?? wine.region)!.name}
-                    </span>
-                  )}
-                  {wine.country && (
-                    <span className="shrink-0" aria-label={wine.country.name}>
-                      {countryFlag(wine.country.code)}
-                    </span>
-                  )}
-                </p>
-                <p className={cn('flex items-center gap-1.5', META_CLASS)}>
-                  {wine.colour && (
-                    <GlassIcon className={cn('size-3', COLOUR_TEXT_CLASSES[wine.colour])} />
-                  )}
-                  <span className="truncate">
-                    {[
-                      wine.vintage,
-                      varietals,
-                      `${wineTastings.length}×`,
-                      `last ${formatRelativeDate(latest.consumed_on)}`,
-                    ]
+                <p className="truncate font-medium">{formatWineTitle(wine)}</p>
+                <p className="truncate text-sm text-muted-foreground">
+                  {[
+                    wine.producer,
+                    [wine.subregion?.name, wine.region?.name, formatCountry(wine.country)]
                       .filter(Boolean)
-                      .join(' · ')}
+                      .join(', '),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+                <p className="flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
+                  {varietals && <span className="truncate">{varietals}</span>}
+                  {varietals && <span>·</span>}
+                  <span>
+                    {wineTastings.length === 1
+                      ? '1 tasting'
+                      : `${wineTastings.length} tastings`}
                   </span>
+                  <span>· last {formatRelativeDate(latest.consumed_on)}</span>
                 </p>
               </div>
-              {avg != null && (
-                <span
-                  className="flex shrink-0 items-center gap-1 text-2xl font-light tracking-[-0.03em] tabular-nums"
-                  aria-label={`Average ${avg.toFixed(1)} out of 10`}
-                >
-                  {avg.toFixed(1)}
-                  <GrapeIcon className="size-3.5 text-[#8E4585]" />
-                </span>
-              )}
+              {avg != null && <GrapeScore value={avg.toFixed(1)} className="shrink-0 text-lg" />}
             </Link>
           </li>
         )

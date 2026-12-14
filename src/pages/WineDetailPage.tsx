@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
@@ -19,14 +19,13 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { ColourVarietalLine, FlavourBadge, RatingBadge } from '@/components/wine-bits'
 import { useUserId } from '@/lib/auth'
 import { formatCountry, formatPrice, formatWineTitle, TEMP_LABELS, VESSEL_LABELS } from '@/lib/labels'
-import { deleteTasting, deleteWine } from '@/lib/mutations'
+import { deleteTasting } from '@/lib/mutations'
 import { signedUrlsQuery } from '@/lib/photos'
 import { wineQuery } from '@/lib/queries/wines'
 
 export function WineDetailPage() {
   const { id } = useParams<{ id: string }>()
   const userId = useUserId()
-  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { data: wine, isPending, isError } = useQuery(wineQuery(id!))
 
@@ -53,17 +52,6 @@ export function WineDetailPage() {
     onError: (error) => toast.error(error.message),
   })
 
-  const deleteWineMutation = useMutation({
-    mutationFn: (wineId: string) => deleteWine(wineId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['wines'] })
-      queryClient.invalidateQueries({ queryKey: ['tastings'] })
-      toast.success('Wine deleted.')
-      navigate('/?view=wines', { replace: true })
-    },
-    onError: (error) => toast.error(error.message),
-  })
-
   if (isPending) return <Skeleton className="h-48 w-full" />
   if (isError || !wine) {
     return <p className="py-16 text-center text-muted-foreground">This wine could not be found.</p>
@@ -73,41 +61,14 @@ export function WineDetailPage() {
     <div className="space-y-6">
       <header className="space-y-2">
         <div className="flex items-start justify-between gap-3">
-          <h1 className="text-4xl leading-[1.05] font-bold tracking-[-0.04em]">{formatWineTitle(wine)}</h1>
+          <h1 className="text-2xl font-semibold">{formatWineTitle(wine)}</h1>
           {wine.created_by === userId && (
-            <div className="flex shrink-0 gap-1">
-              <Button asChild variant="outline" size="sm">
-                <Link to={`/wines/${wine.id}/edit`}>
-                  <Pencil className="size-4" />
-                  Edit wine
-                </Link>
-              </Button>
-              {/* Only an unused wine can go; the database enforces this too. */}
-              {tastings.length === 0 && (
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="ghost" size="sm" className="text-destructive">
-                      <Trash2 className="size-4" />
-                      Delete
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Delete this wine?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        {formatWineTitle(wine)} will be permanently removed.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction onClick={() => deleteWineMutation.mutate(wine.id)}>
-                        Delete
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              )}
-            </div>
+            <Button asChild variant="outline" size="sm">
+              <Link to={`/wines/${wine.id}/edit`}>
+                <Pencil className="size-4" />
+                Edit wine
+              </Link>
+            </Button>
           )}
         </div>
         <p className="text-muted-foreground">
@@ -135,9 +96,9 @@ export function WineDetailPage() {
           </Button>
         </div>
 
-        <ul className="divide-y border-t">
+        <ul className="space-y-3">
           {tastings.map((t) => (
-            <li key={t.id} className="space-y-3 py-5">
+            <li key={t.id} className="space-y-3 rounded-lg border bg-card p-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="font-medium">{t.profile.display_name}</span>
@@ -169,7 +130,7 @@ export function WineDetailPage() {
                 <img
                   src={photoUrls[t.photo_path]}
                   alt={`Photo of ${formatWineTitle(wine)}`}
-                  className="max-h-72 rounded-2xl object-cover"
+                  className="max-h-72 rounded-md border object-cover"
                 />
               )}
               {t.user_id === userId && (

@@ -5,7 +5,6 @@ import {
   topCountry,
   topRegion,
   topVarietal,
-  vintageHistogram,
 } from '@/lib/stats'
 import type { TastingWithWine, WineWithRefs } from '@/lib/queries/tastings'
 
@@ -65,30 +64,6 @@ function region(name: string) {
   nextId += 1
   return { id: `region-${nextId}`, country_code: 'FR', name, created_by: null, created_at: '' }
 }
-
-describe('vintageHistogram', () => {
-  it('counts tastings per vintage and fills the years in between', () => {
-    const tastings = [
-      makeTasting(7, makeWine({ vintage: 2018 })),
-      makeTasting(null, makeWine({ vintage: 2020 })),
-      makeTasting(5, makeWine({ vintage: 2020 })),
-    ]
-    expect(vintageHistogram(tastings)).toEqual([
-      { vintage: 2018, count: 1 },
-      { vintage: 2019, count: 0 },
-      { vintage: 2020, count: 2 },
-    ])
-  })
-
-  it('leaves out non-vintage wines', () => {
-    const tastings = [makeTasting(7), makeTasting(6, makeWine({ vintage: 2021 }))]
-    expect(vintageHistogram(tastings)).toEqual([{ vintage: 2021, count: 1 }])
-  })
-
-  it('returns nothing when no wine has a vintage', () => {
-    expect(vintageHistogram([makeTasting(8)])).toEqual([])
-  })
-})
 
 describe('ratingHistogram', () => {
   it('counts ratings into 1-10 buckets', () => {

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { FieldError } from '@/components/field-error'
@@ -53,40 +54,42 @@ export function WelcomePage() {
   }
 
   return (
-    <div className="mx-auto max-w-sm space-y-8">
-      <div className="space-y-2">
-        <h1 className="text-4xl font-bold tracking-[-0.04em]">Welcome</h1>
-        <p className="text-sm text-muted-foreground">
-          Choose a display name and a password to finish setting up.
-        </p>
-      </div>
-      <form onSubmit={onSubmit} className="space-y-4">
-        <div className="space-y-1.5">
-          <Label htmlFor="display-name">Display name</Label>
-          <Input
-            id="display-name"
-            autoComplete="nickname"
-            placeholder="How friends see you"
-            value={displayName}
-            onChange={(e) => setDisplayName(e.target.value)}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="new-password">Password</Label>
-          <Input
-            id="new-password"
-            type="password"
-            autoComplete="new-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </div>
-        <FieldError message={error ?? undefined} />
-        <Button type="submit" className="w-full" disabled={submitting}>
-          {submitting ? 'Saving…' : 'Save'}
-        </Button>
-      </form>
+    <div className="mx-auto max-w-sm">
+      <Card>
+        <CardHeader>
+          <CardTitle>Welcome</CardTitle>
+          <CardDescription>Choose a display name and a password to finish setting up.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={onSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="display-name">Display name</Label>
+              <Input
+                id="display-name"
+                autoComplete="nickname"
+                placeholder="How friends see you"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="new-password">Password</Label>
+              <Input
+                id="new-password"
+                type="password"
+                autoComplete="new-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+            <FieldError message={error ?? undefined} />
+            <Button type="submit" className="w-full" disabled={submitting}>
+              {submitting ? 'Saving…' : 'Save'}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   )
 }

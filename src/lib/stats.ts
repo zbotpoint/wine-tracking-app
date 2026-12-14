@@ -20,26 +20,6 @@ export function ratingHistogram(tastings: TastingWithWine[]): number[] {
   return counts
 }
 
-// Tastings per vintage, one entry for every year from the oldest vintage to
-// the newest so gaps show as empty bars. Non-vintage wines are left out.
-export function vintageHistogram(
-  tastings: TastingWithWine[],
-): { vintage: number; count: number }[] {
-  const counts = new Map<number, number>()
-  for (const t of tastings) {
-    if (t.wine.vintage == null) continue
-    counts.set(t.wine.vintage, (counts.get(t.wine.vintage) ?? 0) + 1)
-  }
-  if (counts.size === 0) return []
-  const years = [...counts.keys()]
-  const oldest = Math.min(...years)
-  const newest = Math.max(...years)
-  return Array.from({ length: newest - oldest + 1 }, (_, i) => ({
-    vintage: oldest + i,
-    count: counts.get(oldest + i) ?? 0,
-  }))
-}
-
 export type TopGroup = {
   label: string
   avg: number
