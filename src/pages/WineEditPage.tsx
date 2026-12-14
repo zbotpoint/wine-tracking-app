@@ -72,7 +72,7 @@ export function WineEditPage() {
       onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
       className="space-y-6"
     >
-      <h1 className="text-xl font-semibold">Edit wine</h1>
+      <h1 className="text-4xl font-bold tracking-[-0.04em]">Edit wine</h1>
       <WineFields form={form} />
       <div className="flex gap-2">
         <Button type="submit" disabled={mutation.isPending}>

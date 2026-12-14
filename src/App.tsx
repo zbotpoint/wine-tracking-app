@@ -10,6 +10,7 @@ import { WineDetailPage } from '@/pages/WineDetailPage'
 import { WineEditPage } from '@/pages/WineEditPage'
 import { TastingEditPage } from '@/pages/TastingEditPage'
 import { StatsPage } from '@/pages/StatsPage'
+import { PreferencesPage } from '@/pages/PreferencesPage'
 
 const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -26,6 +27,7 @@ const router = createBrowserRouter([
           { path: '/wines/:id/edit', element: <WineEditPage /> },
           { path: '/tastings/:id/edit', element: <TastingEditPage /> },
           { path: '/stats', element: <StatsPage /> },
+          { path: '/preferences', element: <PreferencesPage /> },
         ],
       },
     ],
@@ -36,7 +38,12 @@ function App() {
   return (
     <AuthProvider>
       <RouterProvider router={router} />
-      <Toaster position="top-center" />
+      {/* Clear the iOS status bar, which the home-screen app draws over. */}
+      <Toaster
+        position="top-center"
+        offset={{ top: 'var(--top-clearance)' }}
+        mobileOffset={{ top: 'var(--top-clearance)' }}
+      />
     </AuthProvider>
   )
 }

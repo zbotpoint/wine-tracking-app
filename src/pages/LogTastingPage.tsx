@@ -1,43 +1,50 @@
 import { useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { CalendarDays, Star, Wine } from 'lucide-react'
+import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SectionCard } from '@/components/section-card'
-import { SuggestInput } from '@/components/suggest-input'
 import { OccasionFields, RatingNotesFields } from '@/components/tasting-fields'
 import { ColourVarietalLine } from '@/components/wine-bits'
 import { WineFields } from '@/components/wine-fields'
+import { WinePicker, wineSuggestions } from '@/components/wine-picker'
 import { useUserId } from '@/lib/auth'
 import { formatCountry, formatWineTitle } from '@/lib/labels'
 import { logTasting } from '@/lib/mutations'
 import { winesQuery, type WineWithTastings } from '@/lib/queries/wines'
 import { tastingFieldsSchema, type TastingFieldsValues } from '@/lib/schemas/tasting'
 import { EMPTY_WINE_FORM, wineFormSchema, type WineFormValues } from '@/lib/schemas/wine'
-import { getLastCurrency, rememberCurrency, todayISO } from '@/lib/preferences'
+import { getStartingCurrency, rememberCurrency, todayISO } from '@/lib/preferences'
 
 type WineChoice = { kind: 'unset' } | { kind: 'existing'; wineId: string } | { kind: 'new' }
 
 export function LogTastingPage() {
   const userId = useUserId()
   const navigate = useNavigate()
+  const location = useLocation()
   const queryClient = useQueryClient()
   const [searchParams] = useSearchParams()
   const { data: wines = [] } = useQuery(winesQuery)
 
+  // The tab bar's log button picks the wine first, then arrives here with
+  // either ?wine= (existing) or the name of a new one in navigation state.
   const presetWineId = searchParams.get('wine')
+  const newWineName = (location.state as { newWine?: string } | null)?.newWine
   const [choice, setChoice] = useState<WineChoice>(
-    presetWineId ? { kind: 'existing', wineId: presetWineId } : { kind: 'unset' },
+    presetWineId
+      ? { kind: 'existing', wineId: presetWineId }
+      : newWineName
+        ? { kind: 'new' }
+        : { kind: 'unset' },
   )
   const [photo, setPhoto] = useState<File | null>(null)
-  const [pickerText, setPickerText] = useState('')
 
   const wineForm = useForm<WineFormValues>({
     resolver: zodResolver(wineFormSchema),
-    defaultValues: EMPTY_WINE_FORM,
+    defaultValues: newWineName ? { ...EMPTY_WINE_FORM, name: newWineName } : EMPTY_WINE_FORM,
   })
   const tastingForm = useForm<TastingFieldsValues>({
     resolver: zodResolver(tastingFieldsSchema),
@@ -50,7 +57,7 @@ export function LogTastingPage() {
       vessel: null,
       servingTemp: null,
       price: null,
-      currency: getLastCurrency(),
+      currency: getStartingCurrency(),
     },
   })
 
@@ -116,28 +123,30 @@ export function LogTastingPage() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <h1 className="text-xl font-semibold">Log a wine</h1>
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-4xl font-bold tracking-[-0.04em]">Log a wine</h1>
+        {/* The tab bar is hidden here, so this is the way out. Opened
+            directly (no history), it goes to the log instead of leaving. */}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="-mr-2 size-11"
+          aria-label="Close"
+          onClick={() => (location.key === 'default' ? navigate('/') : navigate(-1))}
+        >
+          <X className="size-6" />
+        </Button>
+      </div>
 
-      <SectionCard title="The Wine" accent="wine" icon={Wine} action={changeButton}>
+      <SectionCard title="The Wine" accent="wine" action={changeButton}>
         {choice.kind === 'unset' && (
-          <SuggestInput
-            text={pickerText}
-            onTextChange={setPickerText}
-            placeholder="Search wines, or type a new one…"
-            createPrefix="New wine:"
-            suggestions={wines.map((wine) => ({
-              value: wine.id,
-              label: `${formatWineTitle(wine)}${wine.producer ? ` — ${wine.producer}` : ''}`,
-              hint: wine.tastings.length > 0 ? `logged ×${wine.tastings.length}` : undefined,
-            }))}
-            onPick={(s) => {
-              setChoice({ kind: 'existing', wineId: s.value })
-              setPickerText('')
-            }}
+          <WinePicker
+            wines={wineSuggestions(wines)}
+            onPick={(wine) => setChoice({ kind: 'existing', wineId: wine.value })}
             onCreate={(name) => {
               wineForm.reset({ ...EMPTY_WINE_FORM, name })
               setChoice({ kind: 'new' })
-              setPickerText('')
             }}
           />
         )}
@@ -175,7 +184,6 @@ export function LogTastingPage() {
       <SectionCard
         title="The Occasion"
         accent="occasion"
-        icon={CalendarDays}
         collapsed={!wineChosen}
       >
         <OccasionFields form={tastingForm} photo={photo} onPhotoChange={setPhoto} />
@@ -184,15 +192,19 @@ export function LogTastingPage() {
       <SectionCard
         title="The Review"
         accent="review"
-        icon={Star}
         collapsed={!wineChosen}
       >
         <RatingNotesFields form={tastingForm} />
       </SectionCard>
 
       {wineChosen && (
-        <Button type="submit" className="w-full sm:w-auto" disabled={mutation.isPending}>
-          {mutation.isPending ? 'Saving…' : 'Save tasting'}
+        <Button
+          type="submit"
+          variant="ghost"
+          className="-mx-4 h-auto w-[calc(100%+2rem)] rounded-none border-x-0 border-b-0 border-foreground/20 bg-transparent pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-base text-foreground hover:bg-accent"
+          disabled={mutation.isPending}
+        >
+          {mutation.isPending ? 'Saving…' : 'Save'}
         </Button>
       )}
     </form>

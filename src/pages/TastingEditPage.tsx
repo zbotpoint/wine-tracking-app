@@ -4,7 +4,6 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { CalendarDays, Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { SectionCard } from '@/components/section-card'
@@ -103,11 +102,11 @@ export function TastingEditPage() {
       className="space-y-6"
     >
       <div>
-        <h1 className="text-xl font-semibold">Edit tasting</h1>
+        <h1 className="text-4xl font-bold tracking-[-0.04em]">Edit tasting</h1>
         <p className="text-sm text-muted-foreground">{formatWineTitle(tasting.wine)}</p>
       </div>
 
-      <SectionCard title="The Occasion" accent="occasion" icon={CalendarDays}>
+      <SectionCard title="The Occasion" accent="occasion">
         <OccasionFields
           form={form}
           photo={photo}
@@ -121,7 +120,7 @@ export function TastingEditPage() {
         />
       </SectionCard>
 
-      <SectionCard title="The Review" accent="review" icon={Star}>
+      <SectionCard title="The Review" accent="review">
         <RatingNotesFields form={form} />
       </SectionCard>
 

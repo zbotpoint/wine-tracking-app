@@ -4,7 +4,7 @@ import { z } from 'zod'
 // and the back button works. Every field has a default so a bare "/" parses.
 export const browseFiltersSchema = z.object({
   view: z.enum(['log', 'wines']).catch('log'),
-  owner: z.string().catch('me'), // 'me' | 'all' | profile id
+  owner: z.string().catch('me'), // 'me' | 'others' | 'all' | profile id
   colour: z.enum(['red', 'white', 'rose', 'orange', 'sparkling', 'fortified', 'dessert', 'rice', 'fruit']).nullable().catch(null),
   country: z.string().length(2).nullable().catch(null),
   region: z.string().nullable().catch(null), // region id

@@ -1,9 +1,7 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Controller, type UseFormReturn } from 'react-hook-form'
 import { useQuery } from '@tanstack/react-query'
-import { Grape, X } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
-import { Input } from '@/components/ui/input'
+import { format, parseISO } from 'date-fns'
 import { Label } from '@/components/ui/label'
 import {
   Select,
@@ -12,13 +10,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { AddFieldButton, FieldSection } from '@/components/form-section'
+import { AddFieldButton, FieldSection, RemovableChip } from '@/components/form-section'
+import { EditableText } from '@/components/editable-text'
 import { PhotoInput } from '@/components/photo-input'
 import { SuggestInput } from '@/components/suggest-input'
-import { GrapeScore } from '@/components/wine-bits'
+import { GrapeIcon, GrapeScore } from '@/components/wine-bits'
 import { FieldError } from '@/components/field-error'
+import { ValueDisplay, valueButtonClass } from '@/components/value-display'
 import { flavoursQuery } from '@/lib/queries/lookups'
 import { CURRENCIES, TEMPS, TEMP_LABELS, VESSELS, VESSEL_LABELS } from '@/lib/labels'
 import { cn } from '@/lib/utils'
@@ -45,7 +44,7 @@ export function OccasionFields({
   removeExisting = false,
   onRemoveExistingChange,
 }: OccasionFieldsProps) {
-  const { register, control, watch, setValue, formState } = form
+  const { control, watch, setValue, formState } = form
   const errors = formState.errors
 
   const vessel = watch('vessel')
@@ -66,6 +65,8 @@ export function OccasionFields({
       return next.size === prev.size ? prev : next
     })
   }, [vessel, location, servingTemp, hasPhoto, price])
+
+  const photoPickerRef = useRef<HTMLInputElement>(null)
 
   function show(section: Section) {
     setOpen((prev) => new Set(prev).add(section))
@@ -97,104 +98,157 @@ export function OccasionFields({
     }
   }
 
+  // Fields render in the order they were added (Sets keep insertion order).
+  const sectionFields: Record<Section, ReactNode> = {
+    vessel: (
+      <FieldSection label="Vessel" onRemove={() => remove('vessel')}>
+        <Controller
+          control={control}
+          name="vessel"
+          render={({ field }) => (
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              size="sm"
+              className="flex-wrap justify-start"
+              value={field.value ?? ''}
+              onValueChange={(value) => field.onChange(value === '' ? null : value)}
+            >
+              {VESSELS.map((v) => (
+                <ToggleGroupItem key={v} value={v} className="px-3">
+                  {VESSEL_LABELS[v]}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          )}
+        />
+      </FieldSection>
+    ),
+    location: (
+      <FieldSection
+        label="Location"
+        htmlFor="tasting-location"
+        onRemove={() => remove('location')}
+      >
+        <Controller
+          control={control}
+          name="location"
+          render={({ field }) => (
+            <EditableText
+              id="tasting-location"
+              label="Location"
+              autoOpen={!location}
+              placeholder="Restaurant, home…"
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={() => {
+                field.onBlur()
+                // Left empty: go back to its + button.
+                if (!field.value.trim()) remove('location')
+              }}
+            />
+          )}
+        />
+      </FieldSection>
+    ),
+    photo: (
+      <FieldSection label="Photo" onRemove={() => remove('photo')}>
+        <PhotoInput
+          file={photo}
+          onFileChange={onPhotoChange}
+          existingUrl={existingPhotoUrl}
+          removeExisting={removeExisting}
+          onRemoveExistingChange={onRemoveExistingChange}
+        />
+      </FieldSection>
+    ),
+    temperature: (
+      <FieldSection label="Temperature" onRemove={() => remove('temperature')}>
+        <Controller
+          control={control}
+          name="servingTemp"
+          render={({ field }) => (
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              size="sm"
+              className="flex-wrap justify-start"
+              value={field.value ?? ''}
+              onValueChange={(value) => field.onChange(value === '' ? null : value)}
+            >
+              {TEMPS.map((temp) => (
+                <ToggleGroupItem key={temp} value={temp} className="px-3">
+                  {TEMP_LABELS[temp]}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          )}
+        />
+      </FieldSection>
+    ),
+    price: (
+      <FieldSection label="Price" htmlFor="tasting-price" onRemove={() => remove('price')}>
+        <PriceField form={form} onEmpty={() => remove('price')} />
+      </FieldSection>
+    ),
+  }
+
   return (
     <div className="space-y-5">
       <div className="space-y-1.5">
         <Label htmlFor="tasting-date">Date</Label>
-        <Input id="tasting-date" type="date" className="w-fit" {...register('consumedOn')} />
+        <Controller
+          control={control}
+          name="consumedOn"
+          render={({ field }) => (
+            // The native date input sits invisibly over the value so a tap
+            // anywhere on it opens the system date picker.
+            <div className={cn(valueButtonClass, 'relative')}>
+              <ValueDisplay
+                value={field.value ? format(parseISO(field.value), 'MMMM d, yyyy') : ''}
+                placeholder="Pick a date"
+              />
+              <input
+                id="tasting-date"
+                type="date"
+                value={field.value}
+                onChange={(e) => field.onChange(e.target.value)}
+                onBlur={field.onBlur}
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+              />
+            </div>
+          )}
+        />
         <FieldError message={errors.consumedOn?.message} />
       </div>
 
-      {open.has('vessel') && (
-        <FieldSection label="Vessel" onRemove={() => remove('vessel')}>
-          <Controller
-            control={control}
-            name="vessel"
-            render={({ field }) => (
-              <ToggleGroup
-                type="single"
-                variant="outline"
-                size="sm"
-                className="flex-wrap justify-start"
-                value={field.value ?? ''}
-                onValueChange={(value) => field.onChange(value === '' ? null : value)}
-              >
-                {VESSELS.map((v) => (
-                  <ToggleGroupItem key={v} value={v} className="px-3">
-                    {VESSEL_LABELS[v]}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-            )}
-          />
-        </FieldSection>
-      )}
-
-      {open.has('location') && (
-        <FieldSection
-          label="Location"
-          htmlFor="tasting-location"
-          onRemove={() => remove('location')}
-        >
-          <Input
-            id="tasting-location"
-            autoFocus={!location}
-            placeholder="Restaurant, home…"
-            autoComplete="off"
-            {...register('location')}
-          />
-        </FieldSection>
-      )}
-
-      {open.has('photo') && (
-        <FieldSection label="Photo" onRemove={() => remove('photo')}>
-          <PhotoInput
-            file={photo}
-            onFileChange={onPhotoChange}
-            existingUrl={existingPhotoUrl}
-            removeExisting={removeExisting}
-            onRemoveExistingChange={onRemoveExistingChange}
-          />
-        </FieldSection>
-      )}
-
-      {open.has('temperature') && (
-        <FieldSection label="Temperature" onRemove={() => remove('temperature')}>
-          <Controller
-            control={control}
-            name="servingTemp"
-            render={({ field }) => (
-              <ToggleGroup
-                type="single"
-                variant="outline"
-                size="sm"
-                className="flex-wrap justify-start"
-                value={field.value ?? ''}
-                onValueChange={(value) => field.onChange(value === '' ? null : value)}
-              >
-                {TEMPS.map((temp) => (
-                  <ToggleGroupItem key={temp} value={temp} className="px-3">
-                    {TEMP_LABELS[temp]}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-            )}
-          />
-        </FieldSection>
-      )}
-
-      {open.has('price') && (
-        <FieldSection label="Price" htmlFor="tasting-price" onRemove={() => remove('price')}>
-          <PriceField form={form} />
-        </FieldSection>
-      )}
+      {[...open].map((section) => (
+        <Fragment key={section}>{sectionFields[section]}</Fragment>
+      ))}
 
       <div className="flex flex-wrap gap-2">
         {!open.has('vessel') && <AddFieldButton label="Vessel" onClick={() => show('vessel')} />}
         {!open.has('location') && (
           <AddFieldButton label="Location" onClick={() => show('location')} />
         )}
-        {!open.has('photo') && <AddFieldButton label="Photo" onClick={() => show('photo')} />}
+        {!open.has('photo') && (
+          <>
+            {/* + Photo opens the photo picker straight away; choosing one
+                reveals the Photo field with its preview. */}
+            <input
+              ref={photoPickerRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const next = e.target.files?.[0] ?? null
+                e.target.value = ''
+                if (next) onPhotoChange(next)
+              }}
+            />
+            <AddFieldButton label="Photo" onClick={() => photoPickerRef.current?.click()} />
+          </>
+        )}
         {!open.has('temperature') && (
           <AddFieldButton label="Temperature" onClick={() => show('temperature')} />
         )}
@@ -206,7 +260,7 @@ export function OccasionFields({
 
 // Rating, flavours, and notes sit below both form sections.
 export function RatingNotesFields({ form }: { form: UseFormReturn<TastingFieldsValues> }) {
-  const { register, control, formState } = form
+  const { control, formState } = form
   const { data: flavours = [] } = useQuery(flavoursQuery)
   const [flavourText, setFlavourText] = useState('')
 
@@ -231,12 +285,12 @@ export function RatingNotesFields({ form }: { form: UseFormReturn<TastingFieldsV
                     onClick={() => field.onChange(field.value === rating ? null : rating)}
                     className="p-0.5"
                   >
-                    <Grape
+                    <GrapeIcon
                       className={cn(
-                        'size-6 transition-colors',
+                        'size-7 transition-colors',
                         field.value != null && rating <= field.value
                           ? 'text-[#8E4585]'
-                          : 'text-foreground opacity-40',
+                          : 'text-(--grape-empty)',
                       )}
                     />
                   </button>
@@ -267,28 +321,13 @@ export function RatingNotesFields({ form }: { form: UseFormReturn<TastingFieldsV
             const chosenNames = new Set(chosen.map((f) => f.name.toLowerCase()))
             return (
               <div className="space-y-2">
-                {chosen.length > 0 && (
-                  <div className="flex flex-wrap gap-1">
-                    {chosen.map((flavour) => (
-                      <Badge key={flavour.id ?? flavour.name} variant="secondary">
-                        {flavour.name}
-                        <button
-                          type="button"
-                          aria-label={`Remove ${flavour.name}`}
-                          className="ml-0.5 hover:text-destructive"
-                          onClick={() => field.onChange(chosen.filter((f) => f !== flavour))}
-                        >
-                          <X className="size-3" />
-                        </button>
-                      </Badge>
-                    ))}
-                  </div>
-                )}
                 <SuggestInput
                   id="tasting-flavours"
+                  displayValue={chosen.map((c) => c.name).join(', ')}
+                  label="Flavours"
                   text={flavourText}
                   onTextChange={setFlavourText}
-                  placeholder="What did you taste? Cherry, petrol, forest floor…"
+                  placeholder="What did you taste?"
                   suggestions={flavours
                     .filter((f) => !chosenNames.has(f.name.toLowerCase()))
                     .map((f) => ({ value: f.id, label: f.name }))}
@@ -302,7 +341,19 @@ export function RatingNotesFields({ form }: { form: UseFormReturn<TastingFieldsV
                     }
                     setFlavourText('')
                   }}
-                />
+                >
+                  {chosen.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {chosen.map((flavour) => (
+                        <RemovableChip
+                          key={flavour.id ?? flavour.name}
+                          label={flavour.name}
+                          onRemove={() => field.onChange(chosen.filter((f) => f !== flavour))}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </SuggestInput>
               </div>
             )
           }}
@@ -311,11 +362,20 @@ export function RatingNotesFields({ form }: { form: UseFormReturn<TastingFieldsV
 
       <div className="space-y-1.5">
         <Label htmlFor="tasting-notes">Notes</Label>
-        <Textarea
-          id="tasting-notes"
-          rows={3}
-          placeholder="Aromas, flavours, who you shared it with…"
-          {...register('notes')}
+        <Controller
+          control={control}
+          name="notes"
+          render={({ field }) => (
+            <EditableText
+              multiline
+              id="tasting-notes"
+              label="Notes"
+              placeholder="Who did you share it with?"
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+            />
+          )}
         />
       </div>
     </div>
@@ -324,23 +384,39 @@ export function RatingNotesFields({ form }: { form: UseFormReturn<TastingFieldsV
 
 // Stored per tasting (the same wine costs differently at a shop vs a
 // restaurant) but rendered inside The Wine section of the form.
-export function PriceField({ form }: { form: UseFormReturn<TastingFieldsValues> }) {
-  const { register, control, formState } = form
+export function PriceField({
+  form,
+  onEmpty,
+}: {
+  form: UseFormReturn<TastingFieldsValues>
+  // Called when the price is left empty, to drop the field again.
+  onEmpty: () => void
+}) {
+  const { control, formState, getValues, setValue } = form
+  // Kept as text while editing so "12." isn't rewritten to "12" mid-typing.
+  const [text, setText] = useState(() => {
+    const price = getValues('price')
+    return price == null ? '' : String(price)
+  })
 
   return (
-    <div className="flex gap-2">
-      <div className="flex-1">
-        <Input
+    <div className="flex items-start gap-2">
+      <div className="min-w-0 flex-1">
+        <EditableText
           id="tasting-price"
-          type="number"
+          label="Price"
           inputMode="decimal"
-          step="0.01"
-          min="0"
+          autoOpen={text === ''}
           placeholder="0.00"
-          autoFocus
-          {...register('price', {
-            setValueAs: (v) => (v === '' || v == null ? null : Number(v)),
-          })}
+          value={text}
+          onChange={(next) => {
+            setText(next)
+            const trimmed = next.trim().replace(',', '.')
+            setValue('price', trimmed === '' ? null : Number(trimmed), { shouldValidate: true })
+          }}
+          onBlur={() => {
+            if (text.trim() === '') onEmpty()
+          }}
         />
         <FieldError message={formState.errors.price?.message} />
       </div>
