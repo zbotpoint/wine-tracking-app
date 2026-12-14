@@ -61,7 +61,7 @@ export function WineDetailPage() {
     <div className="space-y-6">
       <header className="space-y-2">
         <div className="flex items-start justify-between gap-3">
-          <h1 className="text-2xl font-semibold">{formatWineTitle(wine)}</h1>
+          <h1 className="text-4xl leading-[1.05] font-bold tracking-[-0.04em]">{formatWineTitle(wine)}</h1>
           {wine.created_by === userId && (
             <Button asChild variant="outline" size="sm">
               <Link to={`/wines/${wine.id}/edit`}>
@@ -96,9 +96,9 @@ export function WineDetailPage() {
           </Button>
         </div>
 
-        <ul className="space-y-3">
+        <ul className="divide-y border-t">
           {tastings.map((t) => (
-            <li key={t.id} className="space-y-3 rounded-lg border bg-card p-4">
+            <li key={t.id} className="space-y-3 py-5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="font-medium">{t.profile.display_name}</span>
@@ -130,7 +130,7 @@ export function WineDetailPage() {
                 <img
                   src={photoUrls[t.photo_path]}
                   alt={`Photo of ${formatWineTitle(wine)}`}
-                  className="max-h-72 rounded-md border object-cover"
+                  className="max-h-72 rounded-2xl object-cover"
                 />
               )}
               {t.user_id === userId && (

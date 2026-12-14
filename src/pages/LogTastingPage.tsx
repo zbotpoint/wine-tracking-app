@@ -4,7 +4,6 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { CalendarDays, Star, Wine } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SectionCard } from '@/components/section-card'
 import { SuggestInput } from '@/components/suggest-input'
@@ -116,9 +115,9 @@ export function LogTastingPage() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <h1 className="text-xl font-semibold">Log a wine</h1>
+      <h1 className="text-4xl font-bold tracking-[-0.04em]">Log a wine</h1>
 
-      <SectionCard title="The Wine" accent="wine" icon={Wine} action={changeButton}>
+      <SectionCard title="The Wine" accent="wine" action={changeButton}>
         {choice.kind === 'unset' && (
           <SuggestInput
             text={pickerText}
@@ -175,7 +174,6 @@ export function LogTastingPage() {
       <SectionCard
         title="The Occasion"
         accent="occasion"
-        icon={CalendarDays}
         collapsed={!wineChosen}
       >
         <OccasionFields form={tastingForm} photo={photo} onPhotoChange={setPhoto} />
@@ -184,14 +182,13 @@ export function LogTastingPage() {
       <SectionCard
         title="The Review"
         accent="review"
-        icon={Star}
         collapsed={!wineChosen}
       >
         <RatingNotesFields form={tastingForm} />
       </SectionCard>
 
       {wineChosen && (
-        <Button type="submit" className="w-full sm:w-auto" disabled={mutation.isPending}>
+        <Button type="submit" size="lg" className="h-12 w-full sm:w-auto" disabled={mutation.isPending}>
           {mutation.isPending ? 'Saving…' : 'Save tasting'}
         </Button>
       )}

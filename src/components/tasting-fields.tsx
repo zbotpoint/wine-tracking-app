@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Controller, type UseFormReturn } from 'react-hook-form'
 import { useQuery } from '@tanstack/react-query'
-import { Grape, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -17,7 +17,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { AddFieldButton, FieldSection } from '@/components/form-section'
 import { PhotoInput } from '@/components/photo-input'
 import { SuggestInput } from '@/components/suggest-input'
-import { GrapeScore } from '@/components/wine-bits'
+import { GrapeIcon, GrapeScore } from '@/components/wine-bits'
 import { FieldError } from '@/components/field-error'
 import { flavoursQuery } from '@/lib/queries/lookups'
 import { CURRENCIES, TEMPS, TEMP_LABELS, VESSELS, VESSEL_LABELS } from '@/lib/labels'
@@ -231,12 +231,12 @@ export function RatingNotesFields({ form }: { form: UseFormReturn<TastingFieldsV
                     onClick={() => field.onChange(field.value === rating ? null : rating)}
                     className="p-0.5"
                   >
-                    <Grape
+                    <GrapeIcon
                       className={cn(
-                        'size-6 transition-colors',
+                        'size-7 transition-colors',
                         field.value != null && rating <= field.value
                           ? 'text-[#8E4585]'
-                          : 'text-foreground opacity-40',
+                          : 'text-[#2E2E30]',
                       )}
                     />
                   </button>

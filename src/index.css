@@ -1,13 +1,15 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: 'Inter Variable', sans-serif;
+    --font-sans: 'Geist Variable', sans-serif;
+    --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,50 +50,49 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Single committed theme built from the six approved palette colours:
-   One Dark #19100F, One Light #F7F6EA, Bordeaux #801818, Gold #F8DE7E,
-   Violet #8E4585, Destructive #E34234. Every other value is derived from
-   One Dark / One Light / Bordeaux via color-mix. */
+/* Single committed dark theme on a neutral near-black. Accents come from the
+   approved palette: Bordeaux #801818, Gold #F8DE7E, Violet #8E4585,
+   Destructive #E34234. Surfaces step up in neutral greys. */
 :root {
-    --palette-dark: #19100F;
-    --palette-light: #F7F6EA;
+    --palette-dark: #0B0B0C;
+    --palette-light: #F5F5F4;
     --palette-bordeaux: #801818;
     --palette-gold: #F8DE7E;
     --palette-violet: #8E4585;
 
     --background: var(--palette-dark);
     --foreground: var(--palette-light);
-    --card: color-mix(in srgb, var(--palette-dark) 96%, var(--palette-light));
+    /* Surface ladder: page -> card/muted #161618 -> secondary/popover #1C1C1E
+       -> accent #232326. Stacked elements must never share a background. */
+    --card: #161618;
     --card-foreground: var(--palette-light);
-    /* Surface ladder: page 0% -> card 4% -> muted 8% -> secondary 12% ->
-       popover 14% light. Stacked elements must never share a background. */
-    --popover: color-mix(in srgb, var(--palette-dark) 86%, var(--palette-light));
+    --popover: #1C1C1E;
     --popover-foreground: var(--palette-light);
     --primary: var(--palette-bordeaux);
-    --primary-foreground: var(--palette-light);
-    --secondary: color-mix(in srgb, var(--palette-dark) 88%, var(--palette-light));
+    --primary-foreground: #F7F6EA;
+    --secondary: #1C1C1E;
     --secondary-foreground: var(--palette-light);
-    --muted: color-mix(in srgb, var(--palette-dark) 92%, var(--palette-light));
-    --muted-foreground: color-mix(in srgb, var(--palette-light) 60%, transparent);
-    --accent: color-mix(in srgb, var(--palette-dark) 78%, var(--palette-bordeaux));
+    --muted: #161618;
+    --muted-foreground: #A8A29E;
+    --accent: #232326;
     --accent-foreground: var(--palette-light);
     --destructive: #E34234;
-    --border: color-mix(in srgb, var(--palette-light) 12%, transparent);
-    --input: color-mix(in srgb, var(--palette-light) 16%, transparent);
+    --border: color-mix(in srgb, var(--palette-light) 7%, transparent);
+    --input: color-mix(in srgb, var(--palette-light) 12%, transparent);
     --ring: var(--palette-bordeaux);
     --chart-1: color-mix(in srgb, var(--palette-bordeaux) 45%, var(--palette-light));
     --chart-2: color-mix(in srgb, var(--palette-bordeaux) 70%, var(--palette-light));
     --chart-3: var(--palette-bordeaux);
     --chart-4: color-mix(in srgb, var(--palette-bordeaux) 75%, var(--palette-dark));
     --chart-5: color-mix(in srgb, var(--palette-bordeaux) 50%, var(--palette-dark));
-    --radius: 0.625rem;
-    --sidebar: color-mix(in srgb, var(--palette-dark) 96%, var(--palette-light));
+    --radius: 0.75rem;
+    --sidebar: #161618;
     --sidebar-foreground: var(--palette-light);
     --sidebar-primary: var(--palette-bordeaux);
-    --sidebar-primary-foreground: var(--palette-light);
-    --sidebar-accent: color-mix(in srgb, var(--palette-dark) 78%, var(--palette-bordeaux));
+    --sidebar-primary-foreground: #F7F6EA;
+    --sidebar-accent: #232326;
     --sidebar-accent-foreground: var(--palette-light);
-    --sidebar-border: color-mix(in srgb, var(--palette-light) 12%, transparent);
+    --sidebar-border: color-mix(in srgb, var(--palette-light) 7%, transparent);
     --sidebar-ring: var(--palette-bordeaux);
 }
 

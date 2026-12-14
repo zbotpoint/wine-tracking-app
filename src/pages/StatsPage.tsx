@@ -1,7 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Select,
   SelectContent,
@@ -55,7 +54,7 @@ export function StatsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">Stats</h1>
+        <h1 className="text-4xl font-bold tracking-[-0.04em]">Stats</h1>
         <Select
           value={selectedUser ?? undefined}
           onValueChange={(user) =>
@@ -76,7 +75,7 @@ export function StatsPage() {
       </div>
 
       {tastings.length === 0 ? (
-        <p className="rounded-lg border border-dashed bg-card py-16 text-center text-muted-foreground">
+        <p className="py-20 text-center text-muted-foreground">
           No tastings logged yet.
         </p>
       ) : (
@@ -97,15 +96,13 @@ export function StatsPage() {
             <StatTile label="Favourite colour" value={summary.favouriteColour ?? '–'} />
           </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Ratings</CardTitle>
-              <CardDescription>How often each rating was given</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <RatingHistogram counts={histogram} />
-            </CardContent>
-          </Card>
+          <section className="space-y-4 border-t pt-5">
+            <div className="space-y-1">
+              <h2 className="font-semibold">Ratings</h2>
+              <p className="text-sm text-muted-foreground">How often each rating was given</p>
+            </div>
+            <RatingHistogram counts={histogram} />
+          </section>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <TopCard title="Top country" group={bestCountry} />
@@ -127,8 +124,10 @@ export function StatsPage() {
 
 function StatTile({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="rounded-lg border bg-card p-3">
-      <p className="text-xs text-muted-foreground">{label}</p>
+    <div className="border-t pt-3">
+      <p className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
+        {label}
+      </p>
       <p className="text-2xl font-semibold tabular-nums">{value}</p>
     </div>
   )
@@ -167,11 +166,11 @@ function RatingHistogram({ counts }: { counts: number[] }) {
 
 function TopCard({ title, group }: { title: string; group: TopGroup | null }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
+    <div className="space-y-1 border-t pt-3">
+      <h2 className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
+        {title}
+      </h2>
+      <div>
         {group ? (
           <>
             <p className="text-lg font-semibold">{group.label}</p>
@@ -183,7 +182,7 @@ function TopCard({ title, group }: { title: string; group: TopGroup | null }) {
         ) : (
           <p className="text-sm text-muted-foreground">Not enough data yet</p>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   )
 }
