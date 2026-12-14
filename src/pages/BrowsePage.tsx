@@ -246,7 +246,7 @@ export function BrowsePage() {
                     </Button>
                   )}
                   <DialogClose asChild>
-                    <Button className="h-12 w-full border-foreground/20 bg-transparent text-base text-foreground hover:bg-accent max-sm:h-auto max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pt-4 max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))]">
+                    <Button variant="ghost" className="h-12 w-full border-foreground/20 bg-transparent text-base text-foreground hover:bg-accent max-sm:h-auto max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pt-4 max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))]">
                       Done
                     </Button>
                   </DialogClose>
