@@ -25,6 +25,7 @@ import {
 import { useUserId } from '@/lib/auth'
 import { formatRelativeDate } from '@/lib/dates'
 import {
+  COLOUR_HEX,
   COLOUR_LABELS,
   COLOUR_TEXT_CLASSES,
   COLOURS,
@@ -435,9 +436,26 @@ function TastingFeed({
       {tastings.map((t) => {
         const photoUrl = t.photo_path ? photoUrls[t.photo_path] : undefined
         const varietals = t.wine.wine_varietals.map((wv) => wv.varietal.name).join(', ')
+        const wineHex = t.wine.colour ? COLOUR_HEX[t.wine.colour] : '#A8A29E'
         return (
           <li key={t.id}>
-            <Link to={`/wines/${t.wine_id}`} className="block transition-opacity hover:opacity-90">
+            <Link
+              to={`/wines/${t.wine_id}`}
+              className={cn(
+                'block transition-opacity hover:opacity-90',
+                // Without a photo, a thin line in the wine's colour with a
+                // faint glow fading down from it, like the form sections.
+                !photoUrl && '-mx-4 border-t px-4 pt-5',
+              )}
+              style={
+                photoUrl
+                  ? undefined
+                  : {
+                      borderTopColor: `${wineHex}66`,
+                      backgroundImage: `linear-gradient(to bottom, ${wineHex}0d, transparent 7rem)`,
+                    }
+              }
+            >
               {photoUrl && (
                 <img
                   src={photoUrl}

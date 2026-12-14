@@ -25,6 +25,20 @@ export const COLOUR_TEXT_CLASSES: Record<Enums<'wine_colour'>, string> = {
   fruit: 'text-[#B8C94A]',
 }
 
+// The same palette as raw hex, for inline styles (gradients, tinted lines).
+// Keep in step with COLOUR_TEXT_CLASSES above.
+export const COLOUR_HEX: Record<Enums<'wine_colour'>, string> = {
+  red: '#B23A3F',
+  white: '#DED4AB',
+  rose: '#FD96A9',
+  orange: '#FF7950',
+  sparkling: '#F2C744',
+  fortified: '#9A6A8E',
+  dessert: '#DCEDFF',
+  rice: '#F4F1E6',
+  fruit: '#B8C94A',
+}
+
 export const VESSEL_LABELS: Record<Enums<'vessel_type'>, string> = {
   glass: 'Glass',
   bottle: 'Bottle',
