@@ -88,7 +88,7 @@
     --radius: 0.25rem;
     /* Space to leave at the top of the screen. iOS blurs content not just
        under the status bar but some way below it, so clear both. */
-    --top-clearance: max(calc(env(safe-area-inset-top) + 2.75rem), 3.5rem);
+    --top-clearance: max(calc(env(safe-area-inset-top) + 1.75rem), 3.5rem);
     --sidebar: #161618;
     --sidebar-foreground: var(--palette-light);
     --sidebar-primary: var(--palette-bordeaux);
