@@ -40,8 +40,10 @@ async function resolveVarietalIds(wine: WineFormValues): Promise<string[]> {
     if (varietal.id) {
       ids.push(varietal.id)
     } else {
+      // A fruit wine or cider's varietals are fruit, not grapes.
       const { data, error } = await supabase.rpc('get_or_create_varietal', {
         p_name: varietal.name,
+        ...(wine.colour === 'fruit' ? { p_kind: 'fruit' } : {}),
       })
       if (error) throw error
       ids.push(data.id)

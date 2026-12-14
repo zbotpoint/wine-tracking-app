@@ -31,7 +31,7 @@ export const wineFormSchema = z.object({
   subregion: lookupChoiceSchema.nullable(),
   varietals: z.array(varietalChoiceSchema),
   colour: z
-    .enum(['red', 'white', 'rose', 'orange', 'sparkling', 'fortified', 'dessert', 'rice'])
+    .enum(['red', 'white', 'rose', 'orange', 'sparkling', 'fortified', 'dessert', 'rice', 'fruit'])
     .nullable(),
 })
   .refine((w) => w.region === null || w.countryCode !== null, {

@@ -159,8 +159,8 @@ describe('topCountry', () => {
 
 describe('topVarietal', () => {
   it('counts a blend once per varietal', () => {
-    const gamay = { id: 'v-gamay', name: 'Gamay', created_by: null, created_at: '' }
-    const syrah = { id: 'v-syrah', name: 'Syrah', created_by: null, created_at: '' }
+    const gamay = { id: 'v-gamay', name: 'Gamay', kind: 'grape', created_by: null, created_at: '' }
+    const syrah = { id: 'v-syrah', name: 'Syrah', kind: 'grape', created_by: null, created_at: '' }
     const blend = makeWine({
       wine_varietals: [{ varietal: gamay }, { varietal: syrah }],
     })

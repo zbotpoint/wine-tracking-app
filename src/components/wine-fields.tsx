@@ -64,6 +64,8 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
   const region = watch('region')
   const subregion = watch('subregion')
   const chosenVarietals = watch('varietals')
+  // Fruit wines and ciders list fruit where other wines list grapes.
+  const isFruit = colour === 'fruit'
 
   const [open, setOpen] = useState<Set<Section>>(new Set())
   const [varietalText, setVarietalText] = useState('')
@@ -237,7 +239,7 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
       </FieldSection>
     ),
     varietals: (
-      <FieldSection label="Grape varietals" onRemove={() => remove('varietals')}>
+      <FieldSection label={isFruit ? 'Fruit' : 'Grape varietals'} onRemove={() => remove('varietals')}>
         <Controller
           control={control}
           name="varietals"
@@ -253,12 +255,13 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
                     if (getValues('varietals').length === 0) remove('varietals')
                   }}
                   displayValue={chosen.map((c) => c.name).join(', ')}
-                  label="Grape varietals"
+                  label={isFruit ? 'Fruit' : 'Grape varietals'}
                   autoFocus={chosen.length === 0}
                   text={varietalText}
                   onTextChange={setVarietalText}
-                  placeholder="Type a varietal…"
+                  placeholder={isFruit ? 'Type a fruit…' : 'Type a varietal…'}
                   suggestions={varietals
+                    .filter((v) => v.kind === (isFruit ? 'fruit' : 'grape'))
                     .filter((v) => !chosenNames.has(v.name.toLowerCase()))
                     .map((v) => ({ value: v.id, label: v.name }))}
                   onPick={(s) => {
@@ -467,7 +470,7 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
           <AddFieldButton label="Vintage" onClick={() => show('vintage')} />
         )}
         {!open.has('varietals') && (
-          <AddFieldButton label="Varietal" onClick={() => show('varietals')} />
+          <AddFieldButton label={isFruit ? 'Fruit' : 'Varietal'} onClick={() => show('varietals')} />
         )}
         {!open.has('country') && (
           <AddFieldButton label="Country" onClick={() => show('country')} />

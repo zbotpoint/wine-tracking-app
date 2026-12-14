@@ -231,18 +231,21 @@ export type Database = {
           created_at: string
           created_by: string | null
           id: string
+          kind: string
           name: string
         }
         Insert: {
           created_at?: string
           created_by?: string | null
           id?: string
+          kind?: string
           name: string
         }
         Update: {
           created_at?: string
           created_by?: string | null
           id?: string
+          kind?: string
           name?: string
         }
         Relationships: []
@@ -373,6 +376,7 @@ export type Database = {
       }
       get_or_create_varietal: {
         Args: {
+          p_kind?: string
           p_name: string
         }
         Returns: Database['public']['Tables']['varietals']['Row']
@@ -390,6 +394,7 @@ export type Database = {
         | 'fortified'
         | 'dessert'
         | 'rice'
+        | 'fruit'
     }
     CompositeTypes: Record<string, never>
   }
