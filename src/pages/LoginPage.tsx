@@ -36,15 +36,21 @@ export function LoginPage() {
     }
   }
 
+  // Underlined fields with no fill: the form reads as text on the page.
+  const fieldClass =
+    'h-12 rounded-none border-0 border-b border-foreground/15 bg-transparent px-0 text-lg focus-visible:border-foreground/60 focus-visible:ring-0'
+
   return (
-    <div className="flex min-h-svh items-center justify-center bg-background p-4">
-      <div className="w-full max-w-sm space-y-8">
-        <div className="space-y-3 text-center">
-          <GlassIcon className="mx-auto size-10 text-[#B23A3F]" />
-          <h1 className="text-3xl font-bold tracking-[-0.04em]">Wine Log</h1>
+    // Anchored near the top rather than centred, so the iPhone keyboard
+    // doesn't cover the fields (the page itself doesn't scroll).
+    <div className="min-h-svh bg-background px-6 pt-[calc(var(--top-clearance)+3rem)] pb-[calc(2rem+env(safe-area-inset-bottom))]">
+      <div className="mx-auto w-full max-w-sm space-y-14">
+        <div className="space-y-5">
+          <GlassIcon className="size-11 text-[#B23A3F]" />
+          <h1 className="text-5xl leading-none font-bold tracking-[-0.045em]">Wine Log</h1>
         </div>
-        <form onSubmit={onSubmit} className="space-y-4">
-          <div className="space-y-1.5">
+        <form onSubmit={onSubmit} className="space-y-8">
+          <div className="space-y-1">
             <Label htmlFor="email">Email</Label>
             <Input
               id="email"
@@ -53,9 +59,10 @@ export function LoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              className={fieldClass}
             />
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <Label htmlFor="password">Password</Label>
             <Input
               id="password"
@@ -64,10 +71,11 @@ export function LoginPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              className={fieldClass}
             />
           </div>
           <FieldError message={error ?? undefined} />
-          <Button type="submit" className="w-full" disabled={submitting}>
+          <Button type="submit" className="h-12 w-full text-base" disabled={submitting}>
             {submitting ? 'Signing in…' : 'Sign in'}
           </Button>
         </form>
