@@ -119,10 +119,10 @@ export function GrapeRow({ rating }: { rating: number }) {
   )
 }
 
-// Tasting descriptors, in the violet of The Review section they belong to.
+// Tasting descriptors, in the accent like other chosen values.
 export function FlavourBadge({ name }: { name: string }) {
   return (
-    <span className="rounded-sm bg-[#8E4585]/25 px-2.5 py-1 text-xs text-foreground">
+    <span className="wine-accent rounded-[0.5rem] px-2.5 py-1 text-xs text-primary-foreground">
       {name}
     </span>
   )

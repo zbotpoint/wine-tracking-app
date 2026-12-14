@@ -62,7 +62,7 @@ export function RemovableChip({ label, onRemove }: { label: string; onRemove: ()
       type="button"
       aria-label={`Remove ${label}`}
       onClick={onRemove}
-      className="wine-accent flex h-10 items-center gap-2 rounded-md pr-2.5 pl-3.5 text-base text-primary-foreground"
+      className="wine-accent flex h-10 items-center gap-2 rounded-[0.5rem] pr-2.5 pl-3.5 text-base text-primary-foreground"
     >
       {label}
       <X className="size-4 opacity-70" aria-hidden />
