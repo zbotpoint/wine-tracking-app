@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Plus, Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -25,6 +25,12 @@ export function WinePicker({
   onCreate: (name: string) => void
 }) {
   const [open, setOpen] = useState(false)
+  // Choosing the wine is the first step of logging one, so the picker opens
+  // as soon as it appears. From an effect, so the tap that got here has
+  // finished first.
+  useEffect(() => {
+    setOpen(true)
+  }, [])
   const [text, setText] = useState('')
 
   const needle = text.trim().toLowerCase()
