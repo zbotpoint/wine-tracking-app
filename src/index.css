@@ -103,21 +103,23 @@
     --sidebar-ring: var(--palette-bordeaux);
 }
 
-/* Accent fills as frosted glass: a translucent, lightly lit wash of the
-   accent over a blur of whatever is behind, with a fine highlight edge. */
-@utility glass-accent {
-  background-color: transparent;
-  background-image: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--primary) 82%, white),
-    color-mix(in srgb, var(--primary) 70%, transparent)
-  );
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
+/* Accent fills that look like wine: a deep, glossy fill that runs from a
+   brighter ruby at the top to almost black at the bottom, with a soft light
+   reflection across the top and a faint glow of the accent underneath. */
+@utility wine-accent {
+  background-color: var(--primary);
+  background-image:
+    radial-gradient(120% 70% at 30% 0%, rgb(255 255 255 / 0.2), transparent 60%),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--primary) 70%, #e0304f) 0%,
+      var(--primary) 50%,
+      color-mix(in srgb, var(--primary) 60%, black) 100%
+    );
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.18),
-    inset 0 0 0 1px rgb(255 255 255 / 0.08),
-    0 4px 16px rgb(0 0 0 / 0.35);
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -4px 10px rgb(0 0 0 / 0.35),
+    0 4px 14px color-mix(in srgb, var(--primary) 45%, transparent);
 }
 
 /* iOS 26 home-screen apps size the viewport one status bar short of the

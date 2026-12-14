@@ -128,7 +128,7 @@ export function Layout() {
             // The wine search opens with its text box focused; bring the
             // keyboard up within this tap so iOS allows it.
             onClick={primeKeyboard}
-            className="mx-auto flex size-12 items-center justify-center rounded-full glass-accent text-primary-foreground transition-[filter] hover:brightness-125"
+            className="mx-auto flex size-12 items-center justify-center rounded-full wine-accent text-primary-foreground transition-[filter] hover:brightness-125"
           >
             <Plus className="size-[22px]" strokeWidth={2.5} />
           </Link>

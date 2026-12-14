@@ -33,7 +33,7 @@ function vintageButtonClass(selected: boolean) {
   return cn(
     'flex h-9 items-center rounded-md px-3 text-sm font-medium tabular-nums transition-colors',
     selected
-      ? 'glass-accent text-primary-foreground'
+      ? 'wine-accent text-primary-foreground'
       : 'text-muted-foreground hover:bg-accent hover:text-foreground',
   )
 }
@@ -175,7 +175,7 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
                   className={cn(
                     'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
                     field.value === c
-                      ? 'glass-accent text-primary-foreground'
+                      ? 'wine-accent text-primary-foreground'
                       : 'text-muted-foreground hover:bg-accent hover:text-foreground',
                   )}
                   onClick={() => field.onChange(field.value === c ? null : c)}
