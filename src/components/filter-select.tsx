@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore } from 'react'
+import { useMemo, useState } from 'react'
 import { Check, ChevronDown, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { useIsSmallScreen } from '@/lib/use-small-screen'
 import { cn } from '@/lib/utils'
 
 export type FilterOption = {
@@ -24,22 +25,6 @@ const SEARCH_THRESHOLD = 8
 // A full-width "Label ··· Value ⌄" row in the filters panel.
 const filterRowClass =
   'flex h-14 w-full items-center gap-3 border-b text-base whitespace-nowrap outline-none focus-visible:bg-accent/50 disabled:cursor-not-allowed disabled:opacity-50'
-
-// Below Tailwind's `sm` breakpoint the picker opens full screen, so the
-// on-screen keyboard can't push a floating list around.
-const SMALL_SCREEN_QUERY = '(max-width: 639px)'
-
-function subscribeToSmallScreen(onChange: () => void) {
-  const query = window.matchMedia(SMALL_SCREEN_QUERY)
-  query.addEventListener('change', onChange)
-  return () => query.removeEventListener('change', onChange)
-}
-
-function useIsSmallScreen() {
-  return useSyncExternalStore(subscribeToSmallScreen, () =>
-    window.matchMedia(SMALL_SCREEN_QUERY).matches,
-  )
-}
 
 // A filter dropdown that stays usable with long option lists: a search box
 // appears once there are enough options to scroll.

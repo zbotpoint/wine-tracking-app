@@ -1,6 +1,15 @@
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { useIsSmallScreen } from '@/lib/use-small-screen'
 import { cn } from '@/lib/utils'
 
 export type Suggestion = {
@@ -10,6 +19,8 @@ export type Suggestion = {
 }
 
 type SuggestInputProps = {
+  // Heading for the full-screen picker used on phones.
+  label: string
   text: string
   onTextChange: (text: string) => void
   suggestions: Suggestion[]
@@ -28,6 +39,7 @@ type SuggestInputProps = {
 }
 
 export function SuggestInput({
+  label,
   text,
   onTextChange,
   suggestions,
@@ -41,7 +53,9 @@ export function SuggestInput({
   id,
   autoFocus,
 }: SuggestInputProps) {
-  const [open, setOpen] = useState(false)
+  const fullScreen = useIsSmallScreen()
+  // Full screen, revealing a field opens its picker straight away.
+  const [open, setOpen] = useState(fullScreen && autoFocus === true)
 
   const needle = text.trim().toLowerCase()
   const filtered = needle
@@ -67,6 +81,101 @@ export function SuggestInput({
     }
   }
 
+  // Leaving the field (blur inline, closing the picker full screen).
+  function onLeave() {
+    setOpen(false)
+    if (matchOnly && needle && !exact) onTextChange('')
+    if (matchOnly && exact) pick(exact)
+    if (commitOnBlur && needle) commitFreeText()
+  }
+
+  function onEnter() {
+    if (filtered.length > 0 && (exact || !canCreate)) {
+      pick(exact ?? filtered[0])
+    } else {
+      commitFreeText()
+    }
+  }
+
+  if (fullScreen) {
+    const rowClass =
+      'flex w-full items-center gap-3 rounded-sm px-2 py-3 text-left text-base hover:bg-accent'
+    return (
+      <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : onLeave())}>
+        <DialogTrigger asChild>
+          <button
+            id={id}
+            type="button"
+            className={cn(
+              'flex h-9 w-full min-w-0 items-center rounded-md bg-muted px-3 text-left text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+              !text && 'text-muted-foreground',
+            )}
+          >
+            <span className="truncate">{text || placeholder}</span>
+          </button>
+        </DialogTrigger>
+        <DialogContent
+          aria-describedby={undefined}
+          showCloseButton={false}
+          className="inset-0 top-0 left-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none p-0 pt-(--top-clearance) pb-[env(safe-area-inset-bottom)] ring-0 data-open:zoom-in-100 data-closed:zoom-out-100"
+        >
+          <div className="flex items-center justify-between gap-2 py-2 pr-2 pl-4">
+            <DialogTitle className="text-lg">{label}</DialogTitle>
+            <DialogClose asChild>
+              <Button variant="ghost" size="icon" className="size-11" aria-label="Close">
+                <X className="size-5" />
+              </Button>
+            </DialogClose>
+          </div>
+          <div className="border-b px-4 pb-3">
+            <Input
+              autoFocus
+              value={text}
+              autoComplete="off"
+              inputMode={inputMode}
+              placeholder={placeholder}
+              aria-label={label}
+              className="h-11"
+              onChange={(e) => onTextChange(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  onEnter()
+                }
+              }}
+            />
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto p-2">
+            {canCreate && (
+              <button type="button" className={rowClass} onClick={commitFreeText}>
+                <Plus className="size-4 shrink-0" />
+                <span className="truncate">
+                  {createPrefix} “{text.trim()}”
+                </span>
+              </button>
+            )}
+            {filtered.map((suggestion) => (
+              <button
+                key={suggestion.value}
+                type="button"
+                className={rowClass}
+                onClick={() => pick(suggestion)}
+              >
+                <span className="min-w-0 flex-1 truncate">{suggestion.label}</span>
+                {suggestion.hint && (
+                  <span className="shrink-0 text-sm text-muted-foreground">{suggestion.hint}</span>
+                )}
+              </button>
+            ))}
+            {filtered.length === 0 && !canCreate && (
+              <p className="px-2 py-6 text-center text-sm text-muted-foreground">No matches</p>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+    )
+  }
+
   return (
     <div className="relative">
       <Input
@@ -81,20 +190,11 @@ export function SuggestInput({
           setOpen(true)
         }}
         onFocus={() => setOpen(true)}
-        onBlur={() => {
-          setOpen(false)
-          if (matchOnly && needle && !exact) onTextChange('')
-          if (matchOnly && exact) pick(exact)
-          if (commitOnBlur && needle) commitFreeText()
-        }}
+        onBlur={onLeave}
         onKeyDown={(e) => {
           if (e.key === 'Enter') {
             e.preventDefault()
-            if (filtered.length > 0 && (exact || !canCreate)) {
-              pick(exact ?? filtered[0])
-            } else {
-              commitFreeText()
-            }
+            onEnter()
           }
           if (e.key === 'Escape') setOpen(false)
         }}

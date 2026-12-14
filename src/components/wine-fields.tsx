@@ -196,6 +196,7 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
             render={({ field }) => (
               <SuggestInput
                 id="wine-vintage"
+                label="Vintage"
                 autoFocus={vintage == null}
                 text={vintageText}
                 onTextChange={setVintageText}
@@ -242,6 +243,7 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
                   )}
                   <SuggestInput
                     id="wine-varietals"
+                    label="Grape varietals"
                     text={varietalText}
                     onTextChange={setVarietalText}
                     placeholder="Type a varietal…"
@@ -274,6 +276,7 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
             render={({ field }) => (
               <SuggestInput
                 id="wine-country"
+                label="Country"
                 autoFocus={countryCode == null}
                 text={countryText}
                 onTextChange={setCountryText}
@@ -309,6 +312,7 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
             render={({ field }) => (
               <SuggestInput
                 id="wine-region"
+                label="Region"
                 autoFocus={region == null}
                 text={regionText}
                 onTextChange={setRegionText}
@@ -347,6 +351,7 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
             render={({ field }) => (
               <SuggestInput
                 id="wine-subregion"
+                label="Subregion"
                 autoFocus={subregion == null}
                 text={subregionText}
                 onTextChange={setSubregionText}
@@ -372,6 +377,7 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
         >
           <SuggestInput
             id="wine-producer"
+            label="Producer"
             autoFocus={!producer}
             text={producer}
             onTextChange={(text) => setValue('producer', text)}

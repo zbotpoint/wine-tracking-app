@@ -12,9 +12,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { AddFieldButton, FieldSection } from '@/components/form-section'
+import { NotesInput } from '@/components/notes-input'
 import { PhotoInput } from '@/components/photo-input'
 import { SuggestInput } from '@/components/suggest-input'
 import { GrapeIcon, GrapeScore } from '@/components/wine-bits'
@@ -206,7 +206,7 @@ export function OccasionFields({
 
 // Rating, flavours, and notes sit below both form sections.
 export function RatingNotesFields({ form }: { form: UseFormReturn<TastingFieldsValues> }) {
-  const { register, control, formState } = form
+  const { control, formState } = form
   const { data: flavours = [] } = useQuery(flavoursQuery)
   const [flavourText, setFlavourText] = useState('')
 
@@ -286,6 +286,7 @@ export function RatingNotesFields({ form }: { form: UseFormReturn<TastingFieldsV
                 )}
                 <SuggestInput
                   id="tasting-flavours"
+                  label="Flavours"
                   text={flavourText}
                   onTextChange={setFlavourText}
                   placeholder="What did you taste? Cherry, petrol, forest floor…"
@@ -311,11 +312,19 @@ export function RatingNotesFields({ form }: { form: UseFormReturn<TastingFieldsV
 
       <div className="space-y-1.5">
         <Label htmlFor="tasting-notes">Notes</Label>
-        <Textarea
-          id="tasting-notes"
-          rows={3}
-          placeholder="Aromas, flavours, who you shared it with…"
-          {...register('notes')}
+        <Controller
+          control={control}
+          name="notes"
+          render={({ field }) => (
+            <NotesInput
+              id="tasting-notes"
+              label="Notes"
+              placeholder="Aromas, flavours, who you shared it with…"
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+            />
+          )}
         />
       </div>
     </div>
