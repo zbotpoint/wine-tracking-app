@@ -124,7 +124,7 @@ export function Layout() {
           <Link
             to="/log"
             aria-label="Log a wine"
-            className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/85"
+            className="mx-auto flex size-12 items-center justify-center rounded-full glass-accent text-primary-foreground transition-[filter] hover:brightness-125"
           >
             <Plus className="size-[22px]" strokeWidth={2.5} />
           </Link>
