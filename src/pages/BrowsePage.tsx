@@ -227,7 +227,7 @@ export function BrowsePage() {
                     onChange={(minRating) => update({ minRating })}
                   />
                 </div>
-                <DialogFooter className="flex-col-reverse sm:flex-col-reverse max-sm:-mx-4 max-sm:mt-auto">
+                <DialogFooter className="flex-col sm:flex-col max-sm:-mx-4 max-sm:mt-auto">
                   {activeFilterCount > 0 && (
                     <Button
                       variant="ghost"
