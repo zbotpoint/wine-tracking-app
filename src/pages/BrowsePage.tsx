@@ -170,7 +170,7 @@ export function BrowsePage() {
               <DialogContent
                 aria-describedby={undefined}
                 showCloseButton={false}
-                className="max-sm:inset-0 max-sm:top-0 max-sm:left-0 max-sm:flex max-sm:h-dvh max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:flex-col max-sm:rounded-none max-sm:px-4 max-sm:pt-[calc(0.5rem+env(safe-area-inset-top))] max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))] max-sm:ring-0 max-sm:data-open:zoom-in-100 max-sm:data-closed:zoom-out-100"
+                className="max-sm:inset-0 max-sm:top-0 max-sm:left-0 max-sm:flex max-sm:h-dvh max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:flex-col max-sm:rounded-none max-sm:px-4 max-sm:pt-(--top-clearance) max-sm:pb-0 max-sm:ring-0 max-sm:data-open:zoom-in-100 max-sm:data-closed:zoom-out-100"
               >
                 <DialogHeader className="flex-row items-center justify-between">
                   <DialogTitle className="text-lg">Filters</DialogTitle>
@@ -227,7 +227,7 @@ export function BrowsePage() {
                     onChange={(minRating) => update({ minRating })}
                   />
                 </div>
-                <DialogFooter className="max-sm:mt-auto">
+                <DialogFooter className="flex-col-reverse sm:flex-col-reverse max-sm:-mx-4 max-sm:mt-auto">
                   {activeFilterCount > 0 && (
                     <Button
                       variant="ghost"
@@ -245,7 +245,9 @@ export function BrowsePage() {
                     </Button>
                   )}
                   <DialogClose asChild>
-                    <Button>Done</Button>
+                    <Button className="h-12 w-full text-base max-sm:h-auto max-sm:rounded-none max-sm:pt-4 max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))]">
+                      Done
+                    </Button>
                   </DialogClose>
                 </DialogFooter>
               </DialogContent>

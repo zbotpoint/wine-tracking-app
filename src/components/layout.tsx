@@ -24,13 +24,32 @@ export function Layout() {
   // floats mid-screen while typing. Hide it whenever a text field has focus.
   const [typing, setTyping] = useState(false)
   useEffect(() => {
+    // Opening the keyboard makes iOS scroll the window itself to reveal the
+    // field, and it doesn't always scroll back when the keyboard closes. Only
+    // the content area is meant to scroll, so put the window back at the top,
+    // or the whole shell (and the tab bar with it) stays shifted up.
+    const resetWindowScroll = () => {
+      if (window.scrollY !== 0) window.scrollTo(0, 0)
+    }
     const onFocusIn = (e: FocusEvent) => setTyping(isTextField(e.target))
-    const onFocusOut = (e: FocusEvent) => setTyping(isTextField(e.relatedTarget))
+    const onFocusOut = (e: FocusEvent) => {
+      const stillTyping = isTextField(e.relatedTarget)
+      setTyping(stillTyping)
+      if (!stillTyping) requestAnimationFrame(resetWindowScroll)
+    }
+    // Covers the keyboard being dismissed while the field keeps focus: the
+    // visual viewport grows back to the full window height.
+    const onViewportResize = () => {
+      const viewport = window.visualViewport
+      if (viewport && viewport.height >= window.innerHeight - 1) resetWindowScroll()
+    }
     document.addEventListener('focusin', onFocusIn)
     document.addEventListener('focusout', onFocusOut)
+    window.visualViewport?.addEventListener('resize', onViewportResize)
     return () => {
       document.removeEventListener('focusin', onFocusIn)
       document.removeEventListener('focusout', onFocusOut)
+      window.visualViewport?.removeEventListener('resize', onViewportResize)
     }
   }, [])
 
@@ -69,7 +88,7 @@ export function Layout() {
       <div ref={scrollRef} className="h-full overflow-x-hidden overflow-y-auto">
         {/* The top inset keeps content clear of the iOS status bar when
             launched as a home-screen app; the bottom padding clears the bar. */}
-        <main className="mx-auto w-full max-w-3xl px-4 pt-[calc(max(env(safe-area-inset-top),3.5rem)+1.25rem)] pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
+        <main className="mx-auto w-full max-w-3xl px-4 pt-[calc(var(--top-clearance)+0.5rem)] pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
           <Outlet />
         </main>
       </div>
