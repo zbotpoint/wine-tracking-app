@@ -230,7 +230,7 @@ export function BrowsePage() {
                 <DialogFooter className="flex-col sm:flex-col max-sm:-mx-4 max-sm:mt-auto">
                   {activeFilterCount > 0 && (
                     <Button
-                      variant="ghost"
+                      className="h-12 w-full text-base max-sm:rounded-none"
                       onClick={() =>
                         update({
                           colour: DEFAULT_FILTERS.colour,
