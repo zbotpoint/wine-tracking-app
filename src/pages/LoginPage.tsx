@@ -42,8 +42,10 @@ export function LoginPage() {
 
   return (
     // Anchored near the top rather than centred, so the iPhone keyboard
-    // doesn't cover the fields (the page itself doesn't scroll).
-    <div className="min-h-svh bg-background px-6 pt-[calc(var(--top-clearance)+3rem)] pb-[calc(2rem+env(safe-area-inset-bottom))]">
+    // doesn't cover the fields (the page itself doesn't scroll). Pinned to
+    // the screen edges like the app shell, so the Sign in bar at the bottom
+    // reaches the real bottom edge.
+    <div className="fixed inset-0 bg-background px-6 pt-[calc(var(--top-clearance)+3rem)]">
       <div className="mx-auto w-full max-w-sm space-y-14">
         <div className="space-y-5">
           <GlassIcon className="size-11 text-[#B23A3F]" />
@@ -75,7 +77,11 @@ export function LoginPage() {
             />
           </div>
           <FieldError message={error ?? undefined} />
-          <Button type="submit" className="h-12 w-full text-base" disabled={submitting}>
+          <Button
+            type="submit"
+            className="absolute inset-x-0 bottom-0 h-auto rounded-none pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-base"
+            disabled={submitting}
+          >
             {submitting ? 'Signing in…' : 'Sign in'}
           </Button>
         </form>
