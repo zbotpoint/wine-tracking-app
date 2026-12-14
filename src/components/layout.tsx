@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
-import { BarChart3, LogOut, NotebookPen, Plus, UserRound } from 'lucide-react'
+import { BarChart3, LogOut, Plus, UserRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { GlassIcon } from '@/components/wine-bits'
+import { GlassIcon, NotepadIcon } from '@/components/wine-bits'
 import { primeKeyboard } from '@/lib/keyboard'
 import { supabase, AUTH_LINK_TYPE } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
@@ -113,7 +113,7 @@ export function Layout() {
       >
         <div className="mx-auto grid h-16 max-w-3xl grid-cols-5 items-center px-2">
           <TabLink to={browseTo('log')} label="Log" active={onBrowse && !wineView}>
-            <NotebookPen className="size-[22px]" />
+            <NotepadIcon className="size-[22px]" />
           </TabLink>
           <TabLink
             to={browseTo('wines')}
