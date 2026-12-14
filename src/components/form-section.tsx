@@ -45,7 +45,7 @@ export function AddFieldButton({ label, onClick }: { label: string; onClick: () 
       type="button"
       variant="outline"
       size="sm"
-      className="text-muted-foreground"
+      className="tracking-[0.06em] text-muted-foreground uppercase"
       onClick={onClick}
     >
       <Plus className="size-4" />
