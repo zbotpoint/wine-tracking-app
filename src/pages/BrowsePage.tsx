@@ -565,15 +565,26 @@ function WineGrid({
                 <p className="truncate text-lg leading-snug font-bold tracking-[-0.02em]">
                   {wine.name}
                 </p>
-                <p className="truncate text-sm text-muted-foreground">
-                  {[
-                    wine.producer,
-                    [wine.subregion?.name, wine.region?.name, formatCountry(wine.country)]
-                      .filter(Boolean)
-                      .join(', '),
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
+                {/* Producer, the most specific place, then the country's flag.
+                    The producer is capped so the place still shows, the place
+                    truncates next, and the flag never shrinks. */}
+                <p className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
+                  {wine.producer && (
+                    <span className="max-w-[55%] shrink-0 truncate">{wine.producer}</span>
+                  )}
+                  {wine.producer && (wine.subregion || wine.region) && (
+                    <span className="shrink-0">·</span>
+                  )}
+                  {(wine.subregion || wine.region) && (
+                    <span className="min-w-0 truncate">
+                      {(wine.subregion ?? wine.region)!.name}
+                    </span>
+                  )}
+                  {wine.country && (
+                    <span className="shrink-0" aria-label={wine.country.name}>
+                      {countryFlag(wine.country.code)}
+                    </span>
+                  )}
                 </p>
                 <p className={cn('flex items-center gap-1.5', META_CLASS)}>
                   {wine.colour && (
