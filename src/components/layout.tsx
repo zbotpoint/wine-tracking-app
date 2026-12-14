@@ -79,13 +79,16 @@ export function Layout() {
   const wineView = searchParams.get('view') === 'wines'
 
   return (
-    // A shell pinned to all four screen edges that never scrolls itself: only
-    // the content area does, and the tab bar sits at the shell's bottom with
-    // content scrolling behind it for the frosted effect. Pinning the edges
-    // (rather than a 100dvh height, which iOS home-screen apps can get wrong on
-    // first launch) keeps the shell exactly screen-sized, and because nothing
-    // else is in the page, the window has nothing to scroll out of place.
-    <div className="fixed inset-0 bg-background">
+    // A fixed shell that never scrolls itself: only the content area does, and
+    // the tab bar sits at the shell's bottom with content scrolling behind it
+    // for the frosted effect. Because nothing else is in the page, the window
+    // has nothing to scroll out of place.
+    //
+    // As a home-screen app on iOS, the page is drawn from the very top of the
+    // screen (under the status bar) but the viewport height excludes the status
+    // bar, so a viewport-sized shell stops short of the bottom by exactly the
+    // status bar's height. Standalone mode adds that height back.
+    <div className="fixed inset-x-0 top-0 h-dvh bg-background [@media(display-mode:standalone)]:h-[calc(100dvh+env(safe-area-inset-top))]">
       <div ref={scrollRef} className="h-full overflow-x-hidden overflow-y-auto">
         {/* The top inset keeps content clear of the iOS status bar when
             launched as a home-screen app; the bottom padding clears the bar. */}
