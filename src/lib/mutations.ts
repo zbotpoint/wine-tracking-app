@@ -225,6 +225,16 @@ export async function updateTasting(
   return { photoError }
 }
 
+// Only the creator can delete a wine, and only with no tastings left. Row-level
+// security silently skips a disallowed delete, so check a row actually went.
+export async function deleteWine(wineId: string): Promise<void> {
+  const { data, error } = await supabase.from('wines').delete().eq('id', wineId).select('id')
+  if (error) throw error
+  if (data.length === 0) {
+    throw new Error('This wine can’t be deleted: it still has tastings, or you didn’t add it.')
+  }
+}
+
 export async function deleteTasting(tastingId: string, photoPath: string | null): Promise<void> {
   const { error } = await supabase.from('tastings').delete().eq('id', tastingId)
   if (error) throw error
