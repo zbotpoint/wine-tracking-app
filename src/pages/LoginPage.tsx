@@ -80,7 +80,7 @@ export function LoginPage() {
           <Button
             type="submit"
             variant="ghost"
-            className="absolute inset-x-0 bottom-0 h-auto rounded-none bg-primary pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-base text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground"
+            className="absolute inset-x-0 bottom-0 h-auto rounded-none border-0 bg-primary pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-base text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground"
             disabled={submitting}
           >
             {submitting ? 'Signing in…' : 'Sign in'}
