@@ -103,7 +103,7 @@ export function FilterSelect({
       )}
       <div
         className={cn('overflow-y-auto overscroll-contain p-1', fullScreen ? 'min-h-0 flex-1 px-2' : 'max-h-64')}
-        onTouchMove={dismissKeyboard}
+        onTouchStart={dismissKeyboard}
       >
         <button type="button" className={optionClass} onClick={() => choose(null)}>
           <span className="flex-1 truncate">{anyLabel}</span>

@@ -96,7 +96,7 @@ export function WinePicker({
         </div>
         <div
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2"
-          onTouchMove={dismissKeyboard}
+          onTouchStart={dismissKeyboard}
         >
           {canCreate && (
             <button type="button" className={rowClass} onClick={create}>
