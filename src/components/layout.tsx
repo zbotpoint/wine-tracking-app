@@ -88,7 +88,15 @@ export function Layout() {
       <div ref={scrollRef} className="h-full overflow-x-hidden overflow-y-auto">
         {/* The top inset keeps content clear of the iOS status bar when
             launched as a home-screen app; the bottom padding clears the bar. */}
-        <main className="mx-auto w-full max-w-3xl px-4 pt-(--top-clearance) pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
+        <main
+          className={cn(
+            'mx-auto w-full max-w-3xl px-4 pt-(--top-clearance)',
+            // Log a wine has no tab bar; its Save button ends the page instead.
+            location.pathname === '/log'
+              ? 'pb-0'
+              : 'pb-[calc(6.5rem+env(safe-area-inset-bottom))]',
+          )}
+        >
           <Outlet />
         </main>
       </div>
