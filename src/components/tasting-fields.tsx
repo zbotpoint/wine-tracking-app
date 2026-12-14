@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Controller, type UseFormReturn } from 'react-hook-form'
 import { useQuery } from '@tanstack/react-query'
 import { format, parseISO } from 'date-fns'
@@ -100,6 +100,101 @@ export function OccasionFields({
     }
   }
 
+  // Fields render in the order they were added (Sets keep insertion order).
+  const sectionFields: Record<Section, ReactNode> = {
+    vessel: (
+      <FieldSection label="Vessel" onRemove={() => remove('vessel')}>
+        <Controller
+          control={control}
+          name="vessel"
+          render={({ field }) => (
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              size="sm"
+              className="flex-wrap justify-start"
+              value={field.value ?? ''}
+              onValueChange={(value) => field.onChange(value === '' ? null : value)}
+            >
+              {VESSELS.map((v) => (
+                <ToggleGroupItem key={v} value={v} className="px-3">
+                  {VESSEL_LABELS[v]}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          )}
+        />
+      </FieldSection>
+    ),
+    location: (
+      <FieldSection
+        label="Location"
+        htmlFor="tasting-location"
+        onRemove={() => remove('location')}
+      >
+        <Controller
+          control={control}
+          name="location"
+          render={({ field }) => (
+            <EditableText
+              id="tasting-location"
+              label="Location"
+              autoOpen={!location}
+              placeholder="Restaurant, home…"
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={() => {
+                field.onBlur()
+                // Left empty: go back to its + button.
+                if (!field.value.trim()) remove('location')
+              }}
+            />
+          )}
+        />
+      </FieldSection>
+    ),
+    photo: (
+      <FieldSection label="Photo" onRemove={() => remove('photo')}>
+        <PhotoInput
+          file={photo}
+          onFileChange={onPhotoChange}
+          existingUrl={existingPhotoUrl}
+          removeExisting={removeExisting}
+          onRemoveExistingChange={onRemoveExistingChange}
+        />
+      </FieldSection>
+    ),
+    temperature: (
+      <FieldSection label="Temperature" onRemove={() => remove('temperature')}>
+        <Controller
+          control={control}
+          name="servingTemp"
+          render={({ field }) => (
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              size="sm"
+              className="flex-wrap justify-start"
+              value={field.value ?? ''}
+              onValueChange={(value) => field.onChange(value === '' ? null : value)}
+            >
+              {TEMPS.map((temp) => (
+                <ToggleGroupItem key={temp} value={temp} className="px-3">
+                  {TEMP_LABELS[temp]}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          )}
+        />
+      </FieldSection>
+    ),
+    price: (
+      <FieldSection label="Price" htmlFor="tasting-price" onRemove={() => remove('price')}>
+        <PriceField form={form} onEmpty={() => remove('price')} />
+      </FieldSection>
+    ),
+  }
+
   return (
     <div className="space-y-5">
       <div className="space-y-1.5">
@@ -129,101 +224,9 @@ export function OccasionFields({
         <FieldError message={errors.consumedOn?.message} />
       </div>
 
-      {open.has('vessel') && (
-        <FieldSection label="Vessel" onRemove={() => remove('vessel')}>
-          <Controller
-            control={control}
-            name="vessel"
-            render={({ field }) => (
-              <ToggleGroup
-                type="single"
-                variant="outline"
-                size="sm"
-                className="flex-wrap justify-start"
-                value={field.value ?? ''}
-                onValueChange={(value) => field.onChange(value === '' ? null : value)}
-              >
-                {VESSELS.map((v) => (
-                  <ToggleGroupItem key={v} value={v} className="px-3">
-                    {VESSEL_LABELS[v]}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-            )}
-          />
-        </FieldSection>
-      )}
-
-      {open.has('location') && (
-        <FieldSection
-          label="Location"
-          htmlFor="tasting-location"
-          onRemove={() => remove('location')}
-        >
-          <Controller
-            control={control}
-            name="location"
-            render={({ field }) => (
-              <EditableText
-                id="tasting-location"
-                label="Location"
-                autoOpen={!location}
-                placeholder="Restaurant, home…"
-                value={field.value}
-                onChange={field.onChange}
-                onBlur={() => {
-                  field.onBlur()
-                  // Left empty: go back to its + button.
-                  if (!field.value.trim()) remove('location')
-                }}
-              />
-            )}
-          />
-        </FieldSection>
-      )}
-
-      {open.has('photo') && (
-        <FieldSection label="Photo" onRemove={() => remove('photo')}>
-          <PhotoInput
-            file={photo}
-            onFileChange={onPhotoChange}
-            existingUrl={existingPhotoUrl}
-            removeExisting={removeExisting}
-            onRemoveExistingChange={onRemoveExistingChange}
-          />
-        </FieldSection>
-      )}
-
-      {open.has('temperature') && (
-        <FieldSection label="Temperature" onRemove={() => remove('temperature')}>
-          <Controller
-            control={control}
-            name="servingTemp"
-            render={({ field }) => (
-              <ToggleGroup
-                type="single"
-                variant="outline"
-                size="sm"
-                className="flex-wrap justify-start"
-                value={field.value ?? ''}
-                onValueChange={(value) => field.onChange(value === '' ? null : value)}
-              >
-                {TEMPS.map((temp) => (
-                  <ToggleGroupItem key={temp} value={temp} className="px-3">
-                    {TEMP_LABELS[temp]}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-            )}
-          />
-        </FieldSection>
-      )}
-
-      {open.has('price') && (
-        <FieldSection label="Price" htmlFor="tasting-price" onRemove={() => remove('price')}>
-          <PriceField form={form} onEmpty={() => remove('price')} />
-        </FieldSection>
-      )}
+      {[...open].map((section) => (
+        <Fragment key={section}>{sectionFields[section]}</Fragment>
+      ))}
 
       <div className="flex flex-wrap gap-2">
         {!open.has('vessel') && <AddFieldButton label="Vessel" onClick={() => show('vessel')} />}
