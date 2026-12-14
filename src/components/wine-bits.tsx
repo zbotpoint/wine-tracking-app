@@ -24,6 +24,15 @@ export function NotepadIcon({ className }: { className?: string }) {
   )
 }
 
+// Phosphor's ChartBar icon, thin weight (MIT licence).
+export function ChartBarIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 256 256" fill="currentColor" className={cn('size-4 shrink-0', className)} aria-hidden>
+      <path d="M224,204H212V40a4,4,0,0,0-4-4H152a4,4,0,0,0-4,4V84H96a4,4,0,0,0-4,4v44H48a4,4,0,0,0-4,4v68H32a4,4,0,0,0,0,8H224a4,4,0,0,0,0-8ZM156,44h48V204H156ZM100,92h48V204H100ZM52,140H92v64H52Z" />
+    </svg>
+  )
+}
+
 // A solid cluster of overlapping grapes. Colour it with a text-* class.
 export function GrapeIcon({ className }: { className?: string }) {
   return (

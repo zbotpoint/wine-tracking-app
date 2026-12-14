@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
-import { BarChart3, LogOut, Plus, UserRound } from 'lucide-react'
+import { LogOut, Plus, UserRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { GlassIcon, NotepadIcon } from '@/components/wine-bits'
+import { ChartBarIcon, GlassIcon, NotepadIcon } from '@/components/wine-bits'
 import { primeKeyboard } from '@/lib/keyboard'
 import { supabase, AUTH_LINK_TYPE } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
@@ -133,7 +133,7 @@ export function Layout() {
             <Plus className="size-[22px]" strokeWidth={2.5} />
           </Link>
           <TabLink to="/stats" label="Stats" active={location.pathname === '/stats'}>
-            <BarChart3 className="size-[22px]" />
+            <ChartBarIcon className="size-[22px]" />
           </TabLink>
           <Popover>
             <PopoverTrigger asChild>
