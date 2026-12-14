@@ -3,9 +3,9 @@ import { Controller, type UseFormReturn } from 'react-hook-form'
 import { useQuery } from '@tanstack/react-query'
 import { X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { AddFieldButton, FieldSection } from '@/components/form-section'
+import { EditableText } from '@/components/editable-text'
 import { SuggestInput } from '@/components/suggest-input'
 import { FieldError } from '@/components/field-error'
 import {
@@ -41,7 +41,7 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
   const { data: varietals = [] } = useQuery(varietalsQuery)
   const { data: wines = [] } = useQuery(winesQuery)
 
-  const { register, control, watch, setValue, formState } = form
+  const { control, watch, setValue, formState } = form
   const errors = formState.errors
 
   const colour = watch('colour')
@@ -212,6 +212,7 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
               <div className="space-y-2">
                 <SuggestInput
                   id="wine-varietals"
+                  displayValue={chosen.map((c) => c.name).join(', ')}
                   label="Grape varietals"
                   autoFocus={chosen.length === 0}
                   text={varietalText}
@@ -230,26 +231,27 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
                     }
                     setVarietalText('')
                   }}
-                />
-                {chosen.length > 0 && (
-                  <div className="flex flex-wrap gap-1">
-                    {chosen.map((varietal) => (
-                      <Badge key={varietal.id ?? varietal.name}>
-                        {varietal.name}
-                        <button
-                          type="button"
-                          aria-label={`Remove ${varietal.name}`}
-                          className="ml-0.5 opacity-70 hover:opacity-100"
-                          onClick={() =>
-                            field.onChange(chosen.filter((v) => v !== varietal))
-                          }
-                        >
-                          <X className="size-3" />
-                        </button>
-                      </Badge>
-                    ))}
-                  </div>
-                )}
+                >
+                  {chosen.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {chosen.map((varietal) => (
+                        <Badge key={varietal.id ?? varietal.name}>
+                          {varietal.name}
+                          <button
+                            type="button"
+                            aria-label={`Remove ${varietal.name}`}
+                            className="ml-0.5 opacity-70 hover:opacity-100"
+                            onClick={() =>
+                              field.onChange(chosen.filter((v) => v !== varietal))
+                            }
+                          >
+                            <X className="size-3" />
+                          </button>
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </SuggestInput>
               </div>
             )
           }}
@@ -378,11 +380,19 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
     <div className="space-y-5">
       <div className="space-y-1.5">
         <Label htmlFor="wine-name">Wine name</Label>
-        <Input
-          id="wine-name"
-          autoComplete="off"
-          placeholder="e.g. Estate High Altitude Malbec"
-          {...register('name')}
+        <Controller
+          control={control}
+          name="name"
+          render={({ field }) => (
+            <EditableText
+              id="wine-name"
+              label="Wine name"
+              placeholder="e.g. Estate High Altitude Malbec"
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+            />
+          )}
         />
         <p className="text-xs text-muted-foreground">
           The name on the label — not the producer or the year.

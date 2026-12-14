@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { plainInputClass } from '@/components/value-display'
 import { useIsSmallScreen } from '@/lib/use-small-screen'
 import { cn } from '@/lib/utils'
 
@@ -95,7 +96,7 @@ export function FilterSelect({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search…"
-            className={fullScreen ? 'h-11' : 'h-8'}
+            className={fullScreen ? plainInputClass : 'h-8'}
           />
         </div>
       )}

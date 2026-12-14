@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Controller, type UseFormReturn } from 'react-hook-form'
 import { useQuery } from '@tanstack/react-query'
+import { format, parseISO } from 'date-fns'
 import { X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
@@ -14,11 +15,12 @@ import {
 } from '@/components/ui/select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { AddFieldButton, FieldSection } from '@/components/form-section'
-import { NotesInput } from '@/components/notes-input'
+import { EditableText } from '@/components/editable-text'
 import { PhotoInput } from '@/components/photo-input'
 import { SuggestInput } from '@/components/suggest-input'
 import { GrapeIcon, GrapeScore } from '@/components/wine-bits'
 import { FieldError } from '@/components/field-error'
+import { ValueDisplay, valueButtonClass } from '@/components/value-display'
 import { flavoursQuery } from '@/lib/queries/lookups'
 import { CURRENCIES, TEMPS, TEMP_LABELS, VESSELS, VESSEL_LABELS } from '@/lib/labels'
 import { cn } from '@/lib/utils'
@@ -101,7 +103,28 @@ export function OccasionFields({
     <div className="space-y-5">
       <div className="space-y-1.5">
         <Label htmlFor="tasting-date">Date</Label>
-        <Input id="tasting-date" type="date" className="w-fit" {...register('consumedOn')} />
+        <Controller
+          control={control}
+          name="consumedOn"
+          render={({ field }) => (
+            // The native date input sits invisibly over the value so a tap
+            // anywhere on it opens the system date picker.
+            <div className={cn(valueButtonClass, 'relative')}>
+              <ValueDisplay
+                value={field.value ? format(parseISO(field.value), 'MMMM d, yyyy') : ''}
+                placeholder="Pick a date"
+              />
+              <input
+                id="tasting-date"
+                type="date"
+                value={field.value}
+                onChange={(e) => field.onChange(e.target.value)}
+                onBlur={field.onBlur}
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+              />
+            </div>
+          )}
+        />
         <FieldError message={errors.consumedOn?.message} />
       </div>
 
@@ -269,6 +292,7 @@ export function RatingNotesFields({ form }: { form: UseFormReturn<TastingFieldsV
               <div className="space-y-2">
                 <SuggestInput
                   id="tasting-flavours"
+                  displayValue={chosen.map((c) => c.name).join(', ')}
                   label="Flavours"
                   text={flavourText}
                   onTextChange={setFlavourText}
@@ -286,24 +310,25 @@ export function RatingNotesFields({ form }: { form: UseFormReturn<TastingFieldsV
                     }
                     setFlavourText('')
                   }}
-                />
-                {chosen.length > 0 && (
-                  <div className="flex flex-wrap gap-1">
-                    {chosen.map((flavour) => (
-                      <Badge key={flavour.id ?? flavour.name}>
-                        {flavour.name}
-                        <button
-                          type="button"
-                          aria-label={`Remove ${flavour.name}`}
-                          className="ml-0.5 opacity-70 hover:opacity-100"
-                          onClick={() => field.onChange(chosen.filter((f) => f !== flavour))}
-                        >
-                          <X className="size-3" />
-                        </button>
-                      </Badge>
-                    ))}
-                  </div>
-                )}
+                >
+                  {chosen.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {chosen.map((flavour) => (
+                        <Badge key={flavour.id ?? flavour.name}>
+                          {flavour.name}
+                          <button
+                            type="button"
+                            aria-label={`Remove ${flavour.name}`}
+                            className="ml-0.5 opacity-70 hover:opacity-100"
+                            onClick={() => field.onChange(chosen.filter((f) => f !== flavour))}
+                          >
+                            <X className="size-3" />
+                          </button>
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </SuggestInput>
               </div>
             )
           }}
@@ -316,7 +341,8 @@ export function RatingNotesFields({ form }: { form: UseFormReturn<TastingFieldsV
           control={control}
           name="notes"
           render={({ field }) => (
-            <NotesInput
+            <EditableText
+              multiline
               id="tasting-notes"
               label="Notes"
               placeholder="Aromas, flavours, who you shared it with…"

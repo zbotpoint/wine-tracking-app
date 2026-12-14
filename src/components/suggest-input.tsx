@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -9,6 +9,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { plainInputClass, ValueDisplay, valueButtonClass } from '@/components/value-display'
 import { useIsSmallScreen } from '@/lib/use-small-screen'
 import { cn } from '@/lib/utils'
 
@@ -36,6 +37,11 @@ type SuggestInputProps = {
   inputMode?: 'text' | 'numeric'
   id?: string
   autoFocus?: boolean
+  // Shown as the field's value instead of the typed text, for fields whose
+  // value is a list built up one pick at a time.
+  displayValue?: string
+  // Rendered with the search box, e.g. removable chips for the picks so far.
+  children?: ReactNode
 }
 
 export function SuggestInput({
@@ -52,9 +58,13 @@ export function SuggestInput({
   inputMode = 'text',
   id,
   autoFocus,
+  displayValue,
+  children,
 }: SuggestInputProps) {
   const fullScreen = useIsSmallScreen()
   const [open, setOpen] = useState(false)
+  // Inline (larger screens), the field shows its value until tapped.
+  const [editing, setEditing] = useState(autoFocus === true)
   // Full screen, revealing a field opens its picker straight away. Opening
   // from an effect, after the tap that revealed the field has finished,
   // keeps that same tap from counting as a click outside and closing it.
@@ -109,15 +119,8 @@ export function SuggestInput({
     return (
       <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : onLeave())}>
         <DialogTrigger asChild>
-          <button
-            id={id}
-            type="button"
-            className={cn(
-              'flex h-9 w-full min-w-0 items-center rounded-md bg-muted px-3 text-left text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-              !text && 'text-muted-foreground',
-            )}
-          >
-            <span className="truncate">{text || placeholder}</span>
+          <button id={id} type="button" className={valueButtonClass}>
+            <ValueDisplay value={displayValue ?? text} placeholder={placeholder} />
           </button>
         </DialogTrigger>
         <DialogContent
@@ -141,7 +144,7 @@ export function SuggestInput({
               inputMode={inputMode}
               placeholder={placeholder}
               aria-label={label}
-              className="h-11"
+              className={plainInputClass}
               onChange={(e) => onTextChange(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
@@ -150,6 +153,7 @@ export function SuggestInput({
                 }
               }}
             />
+            {children && <div className="pt-3">{children}</div>}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-2">
             {canCreate && (
@@ -184,73 +188,89 @@ export function SuggestInput({
     )
   }
 
+  if (!editing) {
+    return (
+      <button id={id} type="button" className={valueButtonClass} onClick={() => setEditing(true)}>
+        <ValueDisplay value={displayValue ?? text} placeholder={placeholder} />
+      </button>
+    )
+  }
+
   return (
-    <div className="relative">
-      <Input
-        id={id}
-        value={text}
-        autoFocus={autoFocus}
-        autoComplete="off"
-        inputMode={inputMode}
-        placeholder={placeholder}
-        onChange={(e) => {
-          onTextChange(e.target.value)
-          setOpen(true)
-        }}
-        onFocus={() => setOpen(true)}
-        onBlur={onLeave}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault()
-            onEnter()
-          }
-          if (e.key === 'Escape') setOpen(false)
-        }}
-      />
-      {open && (filtered.length > 0 || canCreate) && (
-        <ul
-          className={cn(
-            'absolute top-full right-0 left-0 z-50 mt-1 max-h-56 overflow-y-auto',
-            'rounded-md border bg-popover p-1 text-popover-foreground shadow-md',
-          )}
-        >
-          {filtered.map((suggestion) => (
-            <li key={suggestion.value}>
-              <button
-                type="button"
-                className="flex w-full items-center gap-2 rounded-sm px-2 py-2 text-left text-sm hover:bg-accent"
-                // onMouseDown so the click wins the race against input blur.
-                onMouseDown={(e) => {
-                  e.preventDefault()
-                  pick(suggestion)
-                }}
-              >
-                <span className="flex-1 truncate">{suggestion.label}</span>
-                {suggestion.hint && (
-                  <span className="shrink-0 text-xs text-muted-foreground">{suggestion.hint}</span>
-                )}
-              </button>
-            </li>
-          ))}
-          {canCreate && (
-            <li>
-              <button
-                type="button"
-                className="flex w-full items-center gap-2 rounded-sm px-2 py-2 text-left text-sm hover:bg-accent"
-                onMouseDown={(e) => {
-                  e.preventDefault()
-                  commitFreeText()
-                }}
-              >
-                <Plus className="size-4 shrink-0" />
-                <span className="truncate">
-                  {createPrefix} “{text.trim()}”
-                </span>
-              </button>
-            </li>
-          )}
-        </ul>
-      )}
+    <div className="space-y-2">
+      <div className="relative">
+        <Input
+          id={id}
+          value={text}
+          autoFocus
+          autoComplete="off"
+          inputMode={inputMode}
+          placeholder={placeholder}
+          onChange={(e) => {
+            onTextChange(e.target.value)
+            setOpen(true)
+          }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => {
+            onLeave()
+            setEditing(false)
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              onEnter()
+            }
+            if (e.key === 'Escape') setOpen(false)
+          }}
+        />
+        {open && (filtered.length > 0 || canCreate) && (
+          <ul
+            className={cn(
+              'absolute top-full right-0 left-0 z-50 mt-1 max-h-56 overflow-y-auto',
+              'rounded-md border bg-popover p-1 text-popover-foreground shadow-md',
+            )}
+          >
+            {filtered.map((suggestion) => (
+              <li key={suggestion.value}>
+                <button
+                  type="button"
+                  className="flex w-full items-center gap-2 rounded-sm px-2 py-2 text-left text-sm hover:bg-accent"
+                  // onMouseDown so the click wins the race against input blur.
+                  onMouseDown={(e) => {
+                    e.preventDefault()
+                    pick(suggestion)
+                  }}
+                >
+                  <span className="flex-1 truncate">{suggestion.label}</span>
+                  {suggestion.hint && (
+                    <span className="shrink-0 text-xs text-muted-foreground">{suggestion.hint}</span>
+                  )}
+                </button>
+              </li>
+            ))}
+            {canCreate && (
+              <li>
+                <button
+                  type="button"
+                  className="flex w-full items-center gap-2 rounded-sm px-2 py-2 text-left text-sm hover:bg-accent"
+                  onMouseDown={(e) => {
+                    e.preventDefault()
+                    commitFreeText()
+                  }}
+                >
+                  <Plus className="size-4 shrink-0" />
+                  <span className="truncate">
+                    {createPrefix} “{text.trim()}”
+                  </span>
+                </button>
+              </li>
+            )}
+          </ul>
+        )}
+      </div>
+      {/* preventDefault keeps the input focused, so tapping a chip doesn't
+          end editing before its click lands. */}
+      {children && <div onMouseDown={(e) => e.preventDefault()}>{children}</div>}
     </div>
   )
 }

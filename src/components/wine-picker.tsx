@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import type { Suggestion } from '@/components/suggest-input'
+import { plainInputClass } from '@/components/value-display'
 
 // Picks an existing wine or starts a new one. Opens full screen on phones so
 // the keyboard and a long list of wines have the whole screen to themselves.
@@ -89,7 +90,7 @@ export function WinePicker({
             }}
             placeholder="Wine name or producer"
             aria-label="Search wines"
-            className="h-11"
+            className={plainInputClass}
           />
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto p-2">
