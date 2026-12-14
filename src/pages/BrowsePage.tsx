@@ -341,7 +341,7 @@ function ChoiceRow<T extends string | number>({
     cn(
       'flex h-9 items-center rounded-md px-3 text-sm font-medium transition-colors',
       selected
-        ? 'bg-foreground text-background'
+        ? 'bg-primary text-primary-foreground'
         : 'bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground',
     )
   return (
