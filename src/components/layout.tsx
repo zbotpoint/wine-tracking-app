@@ -127,11 +127,11 @@ export function Layout() {
           {/* The frosted bar is its own layer with a round hole cut where the
               log button sits, so that button shows the content behind it
               rather than more frosting. The hole is a little smaller than the
-              48px button so its edge always covers the hole's edge, leaving no
+              52px button so its edge always covers the hole's edge, leaving no
               gap even if the two are a pixel or two apart on a device. */}
           <div
             aria-hidden
-            className="absolute inset-0 border-t bg-background/85 backdrop-blur-lg [mask-image:radial-gradient(circle_at_50%_32px,transparent_21px,black_22px)]"
+            className="absolute inset-0 border-t bg-background/85 backdrop-blur-lg [mask-image:radial-gradient(circle_at_50%_32px,transparent_23px,black_24px)]"
           />
           <div className="relative mx-auto grid h-16 max-w-3xl grid-cols-5 items-center px-2">
             <TabLink to={browseTo('log')} label="Log" active={onBrowse && !wineView}>
@@ -148,7 +148,7 @@ export function Layout() {
               type="button"
               aria-label="Log a wine"
               onClick={openWinePicker}
-              className="wine-liquid mx-auto flex size-12 items-center justify-center rounded-full text-primary-foreground transition-[filter] hover:brightness-125"
+              className="wine-liquid mx-auto flex size-13 items-center justify-center rounded-full text-primary-foreground transition-[filter] hover:brightness-125"
             >
               <Plus className="size-[22px]" strokeWidth={2.5} />
             </button>

@@ -114,7 +114,7 @@
    light blur, with a soft inner glow. No rim highlight and no outer shadow
    (it sits in a cut-out of the tab bar and would spill past it). */
 @utility wine-liquid {
-  background-color: rgb(170 25 55 / 0.5);
+  background-color: rgb(170 25 55 / 0.65);
   background-image: none;
   -webkit-backdrop-filter: blur(8px) saturate(180%);
   backdrop-filter: blur(8px) saturate(180%);
