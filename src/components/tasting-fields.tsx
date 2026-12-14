@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query'
 import { format, parseISO } from 'date-fns'
 import { X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
   Select,
@@ -47,7 +46,7 @@ export function OccasionFields({
   removeExisting = false,
   onRemoveExistingChange,
 }: OccasionFieldsProps) {
-  const { register, control, watch, setValue, formState } = form
+  const { control, watch, setValue, formState } = form
   const errors = formState.errors
 
   const vessel = watch('vessel')
@@ -161,17 +160,24 @@ export function OccasionFields({
           htmlFor="tasting-location"
           onRemove={() => remove('location')}
         >
-          <Input
-            id="tasting-location"
-            autoFocus={!location}
-            placeholder="Restaurant, home…"
-            autoComplete="off"
-            {...register('location', {
-              // Left empty: go back to its + button.
-              onBlur: (e) => {
-                if (!e.target.value.trim()) remove('location')
-              },
-            })}
+          <Controller
+            control={control}
+            name="location"
+            render={({ field }) => (
+              <EditableText
+                id="tasting-location"
+                label="Location"
+                autoOpen={!location}
+                placeholder="Restaurant, home…"
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={() => {
+                  field.onBlur()
+                  // Left empty: go back to its + button.
+                  if (!field.value.trim()) remove('location')
+                }}
+              />
+            )}
           />
         </FieldSection>
       )}
@@ -215,7 +221,7 @@ export function OccasionFields({
 
       {open.has('price') && (
         <FieldSection label="Price" htmlFor="tasting-price" onRemove={() => remove('price')}>
-          <PriceField form={form} />
+          <PriceField form={form} onEmpty={() => remove('price')} />
         </FieldSection>
       )}
 
@@ -383,23 +389,39 @@ export function RatingNotesFields({ form }: { form: UseFormReturn<TastingFieldsV
 
 // Stored per tasting (the same wine costs differently at a shop vs a
 // restaurant) but rendered inside The Wine section of the form.
-export function PriceField({ form }: { form: UseFormReturn<TastingFieldsValues> }) {
-  const { register, control, formState } = form
+export function PriceField({
+  form,
+  onEmpty,
+}: {
+  form: UseFormReturn<TastingFieldsValues>
+  // Called when the price is left empty, to drop the field again.
+  onEmpty: () => void
+}) {
+  const { control, formState, getValues, setValue } = form
+  // Kept as text while editing so "12." isn't rewritten to "12" mid-typing.
+  const [text, setText] = useState(() => {
+    const price = getValues('price')
+    return price == null ? '' : String(price)
+  })
 
   return (
-    <div className="flex gap-2">
-      <div className="flex-1">
-        <Input
+    <div className="flex items-start gap-2">
+      <div className="min-w-0 flex-1">
+        <EditableText
           id="tasting-price"
-          type="number"
+          label="Price"
           inputMode="decimal"
-          step="0.01"
-          min="0"
+          autoOpen={text === ''}
           placeholder="0.00"
-          autoFocus
-          {...register('price', {
-            setValueAs: (v) => (v === '' || v == null ? null : Number(v)),
-          })}
+          value={text}
+          onChange={(next) => {
+            setText(next)
+            const trimmed = next.trim().replace(',', '.')
+            setValue('price', trimmed === '' ? null : Number(trimmed), { shouldValidate: true })
+          }}
+          onBlur={() => {
+            if (text.trim() === '') onEmpty()
+          }}
         />
         <FieldError message={formState.errors.price?.message} />
       </div>

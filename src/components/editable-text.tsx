@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -23,6 +23,8 @@ export function EditableText({
   onBlur,
   placeholder,
   multiline = false,
+  autoOpen = false,
+  inputMode,
 }: {
   id: string
   label: string
@@ -31,9 +33,18 @@ export function EditableText({
   onBlur: () => void
   placeholder: string
   multiline?: boolean
+  // Start editing straight away, e.g. when the field was just added.
+  autoOpen?: boolean
+  inputMode?: 'text' | 'decimal'
 }) {
   const fullScreen = useIsSmallScreen()
-  const [editing, setEditing] = useState(false)
+  const [editing, setEditing] = useState(!fullScreen && autoOpen)
+  // Full screen, open from an effect so the tap that added the field has
+  // finished first.
+  const [openOnMount] = useState(fullScreen && autoOpen)
+  useEffect(() => {
+    if (openOnMount) setEditing(true)
+  }, [openOnMount])
 
   const display = (
     <ValueDisplay value={value} placeholder={placeholder} multiline={multiline} />
@@ -83,6 +94,7 @@ export function EditableText({
               <Input
                 autoFocus
                 autoComplete="off"
+                inputMode={inputMode}
                 aria-label={label}
                 placeholder={placeholder}
                 value={value}
@@ -130,6 +142,7 @@ export function EditableText({
       id={id}
       autoFocus
       autoComplete="off"
+      inputMode={inputMode}
       placeholder={placeholder}
       value={value}
       onChange={(e) => onChange(e.target.value)}
