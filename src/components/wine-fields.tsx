@@ -54,7 +54,7 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
   const { data: varietals = [] } = useQuery(varietalsQuery)
   const { data: wines = [] } = useQuery(winesQuery)
 
-  const { control, watch, setValue, formState } = form
+  const { control, watch, setValue, getValues, formState } = form
   const errors = formState.errors
 
   const colour = watch('colour')
@@ -239,6 +239,10 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
               <div className="space-y-2">
                 <SuggestInput
                   id="wine-varietals"
+                  // Left empty: go back to its + button.
+                  onDone={() => {
+                    if (getValues('varietals').length === 0) remove('varietals')
+                  }}
                   displayValue={chosen.map((c) => c.name).join(', ')}
                   label="Grape varietals"
                   autoFocus={chosen.length === 0}
@@ -293,6 +297,10 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
           render={({ field }) => (
             <SuggestInput
               id="wine-country"
+              // Left empty: go back to its + button.
+              onDone={() => {
+                if (!getValues('countryCode')) remove('country')
+              }}
               label="Country"
               autoFocus={countryCode == null}
               text={countryText}
@@ -328,6 +336,10 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
           render={({ field }) => (
             <SuggestInput
               id="wine-region"
+              // Left empty: go back to its + button.
+              onDone={() => {
+                if (!getValues('region')) remove('region')
+              }}
               label="Region"
               autoFocus={region == null}
               text={regionText}
@@ -366,6 +378,10 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
           render={({ field }) => (
             <SuggestInput
               id="wine-subregion"
+              // Left empty: go back to its + button.
+              onDone={() => {
+                if (!getValues('subregion')) remove('subregion')
+              }}
               label="Subregion"
               autoFocus={subregion == null}
               text={subregionText}
@@ -391,6 +407,10 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
       >
         <SuggestInput
           id="wine-producer"
+          // Left empty: go back to its + button.
+          onDone={() => {
+            if (!getValues('producer').trim()) remove('producer')
+          }}
           label="Producer"
           autoFocus={!producer}
           text={producer}

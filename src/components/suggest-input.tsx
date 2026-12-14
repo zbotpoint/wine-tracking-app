@@ -43,6 +43,9 @@ type SuggestInputProps = {
   displayValue?: string
   // Rendered with the search box, e.g. removable chips for the picks so far.
   children?: ReactNode
+  // Called after the field is left (picker closed, or input blurred), once any
+  // typed text has been committed, e.g. to drop an optional field left empty.
+  onDone?: () => void
   // Replaces the bold value-and-pen that opens the picker, e.g. with a button.
   triggerClassName?: string
   triggerContent?: ReactNode
@@ -64,6 +67,7 @@ export function SuggestInput({
   autoFocus,
   displayValue,
   children,
+  onDone,
   triggerClassName = valueButtonClass,
   triggerContent,
 }: SuggestInputProps) {
@@ -109,6 +113,7 @@ export function SuggestInput({
     if (matchOnly && needle && !exact) onTextChange('')
     if (matchOnly && exact) pick(exact)
     if (commitOnBlur && needle) commitFreeText()
+    onDone?.()
   }
 
   function onEnter() {

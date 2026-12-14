@@ -164,7 +164,12 @@ export function OccasionFields({
             autoFocus={!location}
             placeholder="Restaurant, home…"
             autoComplete="off"
-            {...register('location')}
+            {...register('location', {
+              // Left empty: go back to its + button.
+              onBlur: (e) => {
+                if (!e.target.value.trim()) remove('location')
+              },
+            })}
           />
         </FieldSection>
       )}
