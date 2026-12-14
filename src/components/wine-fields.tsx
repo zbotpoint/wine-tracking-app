@@ -162,7 +162,7 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
                   className={cn(
                     'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
                     field.value === c
-                      ? 'bg-foreground text-background'
+                      ? 'bg-primary text-primary-foreground'
                       : 'bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground',
                   )}
                   onClick={() => field.onChange(field.value === c ? null : c)}
@@ -210,25 +210,6 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
             const chosenNames = new Set(chosen.map((v) => v.name.toLowerCase()))
             return (
               <div className="space-y-2">
-                {chosen.length > 0 && (
-                  <div className="flex flex-wrap gap-1">
-                    {chosen.map((varietal) => (
-                      <Badge key={varietal.id ?? varietal.name} variant="secondary">
-                        {varietal.name}
-                        <button
-                          type="button"
-                          aria-label={`Remove ${varietal.name}`}
-                          className="ml-0.5 hover:text-destructive"
-                          onClick={() =>
-                            field.onChange(chosen.filter((v) => v !== varietal))
-                          }
-                        >
-                          <X className="size-3" />
-                        </button>
-                      </Badge>
-                    ))}
-                  </div>
-                )}
                 <SuggestInput
                   id="wine-varietals"
                   label="Grape varietals"
@@ -250,6 +231,25 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
                     setVarietalText('')
                   }}
                 />
+                {chosen.length > 0 && (
+                  <div className="flex flex-wrap gap-1">
+                    {chosen.map((varietal) => (
+                      <Badge key={varietal.id ?? varietal.name}>
+                        {varietal.name}
+                        <button
+                          type="button"
+                          aria-label={`Remove ${varietal.name}`}
+                          className="ml-0.5 opacity-70 hover:opacity-100"
+                          onClick={() =>
+                            field.onChange(chosen.filter((v) => v !== varietal))
+                          }
+                        >
+                          <X className="size-3" />
+                        </button>
+                      </Badge>
+                    ))}
+                  </div>
+                )}
               </div>
             )
           }}

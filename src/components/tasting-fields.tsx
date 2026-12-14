@@ -267,23 +267,6 @@ export function RatingNotesFields({ form }: { form: UseFormReturn<TastingFieldsV
             const chosenNames = new Set(chosen.map((f) => f.name.toLowerCase()))
             return (
               <div className="space-y-2">
-                {chosen.length > 0 && (
-                  <div className="flex flex-wrap gap-1">
-                    {chosen.map((flavour) => (
-                      <Badge key={flavour.id ?? flavour.name} variant="secondary">
-                        {flavour.name}
-                        <button
-                          type="button"
-                          aria-label={`Remove ${flavour.name}`}
-                          className="ml-0.5 hover:text-destructive"
-                          onClick={() => field.onChange(chosen.filter((f) => f !== flavour))}
-                        >
-                          <X className="size-3" />
-                        </button>
-                      </Badge>
-                    ))}
-                  </div>
-                )}
                 <SuggestInput
                   id="tasting-flavours"
                   label="Flavours"
@@ -304,6 +287,23 @@ export function RatingNotesFields({ form }: { form: UseFormReturn<TastingFieldsV
                     setFlavourText('')
                   }}
                 />
+                {chosen.length > 0 && (
+                  <div className="flex flex-wrap gap-1">
+                    {chosen.map((flavour) => (
+                      <Badge key={flavour.id ?? flavour.name}>
+                        {flavour.name}
+                        <button
+                          type="button"
+                          aria-label={`Remove ${flavour.name}`}
+                          className="ml-0.5 opacity-70 hover:opacity-100"
+                          onClick={() => field.onChange(chosen.filter((f) => f !== flavour))}
+                        >
+                          <X className="size-3" />
+                        </button>
+                      </Badge>
+                    ))}
+                  </div>
+                )}
               </div>
             )
           }}
