@@ -78,7 +78,7 @@ export function WinePicker({
         className="flex flex-col gap-0 p-0 sm:h-[min(40rem,85dvh)] sm:max-w-lg max-sm:inset-0 max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none max-sm:pt-(--top-clearance) max-sm:pb-[max(env(safe-area-inset-bottom),var(--keyboard-inset))] max-sm:ring-0 max-sm:data-open:zoom-in-100 max-sm:data-closed:zoom-out-100"
       >
         <div className="flex items-center justify-between gap-2 py-2 pr-2 pl-4 sm:pt-4">
-          <DialogTitle className="text-lg">Choose a wine</DialogTitle>
+          <DialogTitle className="text-lg">Find or add a wine</DialogTitle>
           <DialogClose asChild>
             <Button variant="ghost" size="icon" className="size-11" aria-label="Close">
               <X className="size-5" />
