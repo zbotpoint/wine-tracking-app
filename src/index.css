@@ -124,4 +124,13 @@
     @apply font-sans;
     color-scheme: dark;
     }
+  /* Only the app's own content area and lists scroll. The page itself must
+     not: it's a little taller than the screen in the iOS home-screen app (see
+     above), and iOS would otherwise hand list drags to it and move the whole
+     screen. */
+  html,
+  body {
+    overflow: hidden;
+    overscroll-behavior: none;
+    }
 }
