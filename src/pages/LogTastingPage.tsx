@@ -6,10 +6,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { SectionCard } from '@/components/section-card'
-import { SuggestInput } from '@/components/suggest-input'
 import { OccasionFields, RatingNotesFields } from '@/components/tasting-fields'
 import { ColourVarietalLine } from '@/components/wine-bits'
 import { WineFields } from '@/components/wine-fields'
+import { WinePicker } from '@/components/wine-picker'
 import { useUserId } from '@/lib/auth'
 import { formatCountry, formatWineTitle } from '@/lib/labels'
 import { logTasting } from '@/lib/mutations'
@@ -32,7 +32,6 @@ export function LogTastingPage() {
     presetWineId ? { kind: 'existing', wineId: presetWineId } : { kind: 'unset' },
   )
   const [photo, setPhoto] = useState<File | null>(null)
-  const [pickerText, setPickerText] = useState('')
 
   const wineForm = useForm<WineFormValues>({
     resolver: zodResolver(wineFormSchema),
@@ -119,24 +118,16 @@ export function LogTastingPage() {
 
       <SectionCard title="The Wine" accent="wine" action={changeButton}>
         {choice.kind === 'unset' && (
-          <SuggestInput
-            text={pickerText}
-            onTextChange={setPickerText}
-            placeholder="Search wines, or type a new one…"
-            createPrefix="New wine:"
-            suggestions={wines.map((wine) => ({
+          <WinePicker
+            wines={wines.map((wine) => ({
               value: wine.id,
               label: `${formatWineTitle(wine)}${wine.producer ? ` — ${wine.producer}` : ''}`,
               hint: wine.tastings.length > 0 ? `logged ×${wine.tastings.length}` : undefined,
             }))}
-            onPick={(s) => {
-              setChoice({ kind: 'existing', wineId: s.value })
-              setPickerText('')
-            }}
+            onPick={(wine) => setChoice({ kind: 'existing', wineId: wine.value })}
             onCreate={(name) => {
               wineForm.reset({ ...EMPTY_WINE_FORM, name })
               setChoice({ kind: 'new' })
-              setPickerText('')
             }}
           />
         )}
