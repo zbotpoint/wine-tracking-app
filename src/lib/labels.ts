@@ -43,7 +43,7 @@ export const COLOURS = Object.keys(COLOUR_LABELS) as Enums<'wine_colour'>[]
 export const VESSELS = Object.keys(VESSEL_LABELS) as Enums<'vessel_type'>[]
 export const TEMPS = Object.keys(TEMP_LABELS) as Enums<'serving_temp'>[]
 
-export const CURRENCIES = ['CAD', 'USD', 'EUR', 'GBP', 'AUD', 'NZD', 'CHF', 'JPY', 'ZAR', 'ARS', 'CLP'] as const
+export const CURRENCIES = ['CAD', 'USD', 'EUR', 'GBP', 'MXN', 'ARS', 'BRL', 'JPY', 'CHF'] as const
 
 export function formatCountry(country: { code: string; name: string } | null): string | null {
   return country ? `${country.name} ${countryFlag(country.code)}` : null
