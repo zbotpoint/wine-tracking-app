@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Controller, type UseFormReturn } from 'react-hook-form'
 import { useQuery } from '@tanstack/react-query'
 import { format, parseISO } from 'date-fns'
@@ -68,6 +68,8 @@ export function OccasionFields({
       return next.size === prev.size ? prev : next
     })
   }, [vessel, location, servingTemp, hasPhoto, price])
+
+  const photoPickerRef = useRef<HTMLInputElement>(null)
 
   function show(section: Section) {
     setOpen((prev) => new Set(prev).add(section))
@@ -222,7 +224,24 @@ export function OccasionFields({
         {!open.has('location') && (
           <AddFieldButton label="Location" onClick={() => show('location')} />
         )}
-        {!open.has('photo') && <AddFieldButton label="Photo" onClick={() => show('photo')} />}
+        {!open.has('photo') && (
+          <>
+            {/* + Photo opens the photo picker straight away; choosing one
+                reveals the Photo field with its preview. */}
+            <input
+              ref={photoPickerRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const next = e.target.files?.[0] ?? null
+                e.target.value = ''
+                if (next) onPhotoChange(next)
+              }}
+            />
+            <AddFieldButton label="Photo" onClick={() => photoPickerRef.current?.click()} />
+          </>
+        )}
         {!open.has('temperature') && (
           <AddFieldButton label="Temperature" onClick={() => show('temperature')} />
         )}
