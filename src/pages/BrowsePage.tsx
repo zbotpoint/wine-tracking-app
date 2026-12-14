@@ -536,7 +536,9 @@ function WineGrid({
         const latest = wineTastings[0]
         const photoPath = wineTastings.find((t) => t.photo_path && photoUrls[t.photo_path])
           ?.photo_path
-        const varietals = wine.wine_varietals.map((wv) => wv.varietal.name).join(', ')
+        // Keep the detail line short: a blend is just "Blend".
+        const varietals =
+          wine.wine_varietals.length > 1 ? 'Blend' : wine.wine_varietals[0]?.varietal.name
         return (
           <li key={wine.id}>
             <Link
@@ -581,7 +583,7 @@ function WineGrid({
                     {[
                       wine.vintage,
                       varietals,
-                      wineTastings.length === 1 ? '1 tasting' : `${wineTastings.length} tastings`,
+                      `${wineTastings.length}×`,
                       `last ${formatRelativeDate(latest.consumed_on)}`,
                     ]
                       .filter(Boolean)
