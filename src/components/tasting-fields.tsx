@@ -2,8 +2,6 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Controller, type UseFormReturn } from 'react-hook-form'
 import { useQuery } from '@tanstack/react-query'
 import { format, parseISO } from 'date-fns'
-import { X } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
 import { Label } from '@/components/ui/label'
 import {
   Select,
@@ -13,7 +11,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { AddFieldButton, FieldSection } from '@/components/form-section'
+import { AddFieldButton, FieldSection, RemovableChip } from '@/components/form-section'
 import { EditableText } from '@/components/editable-text'
 import { PhotoInput } from '@/components/photo-input'
 import { SuggestInput } from '@/components/suggest-input'
@@ -345,19 +343,13 @@ export function RatingNotesFields({ form }: { form: UseFormReturn<TastingFieldsV
                   }}
                 >
                   {chosen.length > 0 && (
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex flex-wrap gap-2">
                       {chosen.map((flavour) => (
-                        <Badge key={flavour.id ?? flavour.name}>
-                          {flavour.name}
-                          <button
-                            type="button"
-                            aria-label={`Remove ${flavour.name}`}
-                            className="ml-0.5 opacity-70 hover:opacity-100"
-                            onClick={() => field.onChange(chosen.filter((f) => f !== flavour))}
-                          >
-                            <X className="size-3" />
-                          </button>
-                        </Badge>
+                        <RemovableChip
+                          key={flavour.id ?? flavour.name}
+                          label={flavour.name}
+                          onRemove={() => field.onChange(chosen.filter((f) => f !== flavour))}
+                        />
                       ))}
                     </div>
                   )}

@@ -53,3 +53,19 @@ export function AddFieldButton({ label, onClick }: { label: string; onClick: () 
     </Button>
   )
 }
+
+// A chosen value (a varietal, a flavour) shown as a chip. The whole chip is
+// the remove button, so it's an easy target on a phone.
+export function RemovableChip({ label, onRemove }: { label: string; onRemove: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={`Remove ${label}`}
+      onClick={onRemove}
+      className="wine-accent flex h-10 items-center gap-2 rounded-md pr-2.5 pl-3.5 text-base text-primary-foreground"
+    >
+      {label}
+      <X className="size-4 opacity-70" aria-hidden />
+    </button>
+  )
+}

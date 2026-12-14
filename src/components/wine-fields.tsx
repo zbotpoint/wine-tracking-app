@@ -1,10 +1,9 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { Controller, type UseFormReturn } from 'react-hook-form'
 import { useQuery } from '@tanstack/react-query'
-import { Pencil, X } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { Pencil } from 'lucide-react'
 import { Label } from '@/components/ui/label'
-import { AddFieldButton, FieldSection } from '@/components/form-section'
+import { AddFieldButton, FieldSection, RemovableChip } from '@/components/form-section'
 import { EditableText } from '@/components/editable-text'
 import { SuggestInput } from '@/components/suggest-input'
 import { FieldError } from '@/components/field-error'
@@ -276,21 +275,13 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
                   }}
                 >
                   {chosen.length > 0 && (
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex flex-wrap gap-2">
                       {chosen.map((varietal) => (
-                        <Badge key={varietal.id ?? varietal.name}>
-                          {varietal.name}
-                          <button
-                            type="button"
-                            aria-label={`Remove ${varietal.name}`}
-                            className="ml-0.5 opacity-70 hover:opacity-100"
-                            onClick={() =>
-                              field.onChange(chosen.filter((v) => v !== varietal))
-                            }
-                          >
-                            <X className="size-3" />
-                          </button>
-                        </Badge>
+                        <RemovableChip
+                          key={varietal.id ?? varietal.name}
+                          label={varietal.name}
+                          onRemove={() => field.onChange(chosen.filter((v) => v !== varietal))}
+                        />
                       ))}
                     </div>
                   )}
