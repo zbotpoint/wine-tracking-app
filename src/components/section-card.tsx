@@ -30,7 +30,7 @@ export function SectionCard({
     // (the page's own side padding); the glow fades down from the line in
     // the section's colour.
     <section
-      className={cn('-mx-4 space-y-4 border-t px-4 pt-6 pb-2', collapsed && 'opacity-60')}
+      className={cn('-mx-4 min-h-44 space-y-4 border-t px-4 pt-6 pb-2', collapsed && 'opacity-60')}
       style={{
         borderTopColor: `${colour}66`,
         backgroundImage: `linear-gradient(to bottom, ${colour}1f, transparent 10rem)`,
