@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import './index.css'
 import App from './App.tsx'
+import { applyTheme, getTheme } from './lib/preferences'
+
+applyTheme(getTheme())
 
 // Track the on-screen keyboard's height (see --keyboard-inset in index.css).
 // Only resizes matter: the keyboard opening or closing. iOS shrinks

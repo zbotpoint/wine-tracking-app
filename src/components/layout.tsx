@@ -2,13 +2,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
-import { LogOut, Plus } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Plus } from 'lucide-react'
 import { ChartBarIcon, GlassIcon, NotepadIcon, UserIcon } from '@/components/wine-bits'
 import { WinePicker, wineSuggestions } from '@/components/wine-picker'
 import { winesQuery } from '@/lib/queries/wines'
-import { supabase, AUTH_LINK_TYPE } from '@/lib/supabase'
+import { AUTH_LINK_TYPE } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 
 export function Layout() {
@@ -74,11 +72,6 @@ export function Layout() {
   function openWinePicker() {
     flushSync(() => setWinePickerOpen(true))
     wineSearchRef.current?.focus()
-  }
-
-  async function signOut() {
-    await supabase.auth.signOut()
-    navigate('/login')
   }
 
   // Log and Wines are the two views of the browse page; switching keeps the
@@ -150,7 +143,7 @@ export function Layout() {
               aria-label="Log a wine"
               onClick={openWinePicker}
               // The shared accent, mixed a little further towards the page colour.
-              style={{ backgroundColor: 'rgb(103 19 37 / 0.65)' }}
+              style={{ backgroundColor: 'var(--accent-fill-deep)' }}
               className="wine-accent mx-auto flex size-13 items-center justify-center rounded-full text-primary-foreground transition-[filter] hover:brightness-125"
             >
               <Plus className="size-[22px]" strokeWidth={2.5} />
@@ -158,20 +151,9 @@ export function Layout() {
             <TabLink to="/stats" label="Stats" active={location.pathname === '/stats'}>
               <ChartBarIcon className="size-[22px]" />
             </TabLink>
-            <Popover>
-              <PopoverTrigger asChild>
-                <button type="button" className={tabClass(false)}>
-                  <UserIcon className="size-[22px]" />
-                  Account
-                </button>
-              </PopoverTrigger>
-              <PopoverContent align="end" side="top" className="w-44 p-1">
-                <Button variant="ghost" className="w-full justify-start" onClick={signOut}>
-                  <LogOut className="size-4" />
-                  Sign out
-                </Button>
-              </PopoverContent>
-            </Popover>
+            <TabLink to="/preferences" label="Account" active={location.pathname === '/preferences'}>
+              <UserIcon className="size-[22px]" />
+            </TabLink>
           </div>
         </nav>
       )}

@@ -10,6 +10,7 @@ import { WineDetailPage } from '@/pages/WineDetailPage'
 import { WineEditPage } from '@/pages/WineEditPage'
 import { TastingEditPage } from '@/pages/TastingEditPage'
 import { StatsPage } from '@/pages/StatsPage'
+import { PreferencesPage } from '@/pages/PreferencesPage'
 
 const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -26,6 +27,7 @@ const router = createBrowserRouter([
           { path: '/wines/:id/edit', element: <WineEditPage /> },
           { path: '/tastings/:id/edit', element: <TastingEditPage /> },
           { path: '/stats', element: <StatsPage /> },
+          { path: '/preferences', element: <PreferencesPage /> },
         ],
       },
     ],

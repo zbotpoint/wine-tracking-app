@@ -290,7 +290,7 @@ export function RatingNotesFields({ form }: { form: UseFormReturn<TastingFieldsV
                         'size-7 transition-colors',
                         field.value != null && rating <= field.value
                           ? 'text-[#8E4585]'
-                          : 'text-[#2E2E30]',
+                          : 'text-(--grape-empty)',
                       )}
                     />
                   </button>

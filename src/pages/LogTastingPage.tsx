@@ -17,7 +17,7 @@ import { logTasting } from '@/lib/mutations'
 import { winesQuery, type WineWithTastings } from '@/lib/queries/wines'
 import { tastingFieldsSchema, type TastingFieldsValues } from '@/lib/schemas/tasting'
 import { EMPTY_WINE_FORM, wineFormSchema, type WineFormValues } from '@/lib/schemas/wine'
-import { getLastCurrency, rememberCurrency, todayISO } from '@/lib/preferences'
+import { getStartingCurrency, rememberCurrency, todayISO } from '@/lib/preferences'
 
 type WineChoice = { kind: 'unset' } | { kind: 'existing'; wineId: string } | { kind: 'new' }
 
@@ -57,7 +57,7 @@ export function LogTastingPage() {
       vessel: null,
       servingTemp: null,
       price: null,
-      currency: getLastCurrency(),
+      currency: getStartingCurrency(),
     },
   })
 
