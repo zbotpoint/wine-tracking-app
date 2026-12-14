@@ -197,7 +197,7 @@ export function LogTastingPage() {
       {wineChosen && (
         <Button
           type="submit"
-          className="-mx-4 h-auto w-[calc(100%+2rem)] rounded-none pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-base"
+          className="-mx-4 h-auto w-[calc(100%+2rem)] rounded-none border-x-0 border-b-0 border-foreground/20 bg-transparent pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-base text-foreground hover:bg-accent"
           disabled={mutation.isPending}
         >
           {mutation.isPending ? 'Saving…' : 'Save'}
