@@ -124,12 +124,12 @@ export function Layout() {
             typing && 'max-sm:hidden',
           )}
         >
-          {/* The frosted bar is its own layer with a round hole cut where the
-              log button sits, so that button shows the content behind it
-              rather than more frosting. */}
+          {/* The frosted bar is its own layer with a round hole cut exactly
+              where the log button sits (48px, so a 24px radius), so that
+              button shows the content behind it rather than more frosting. */}
           <div
             aria-hidden
-            className="absolute inset-0 border-t bg-background/85 backdrop-blur-lg [mask-image:radial-gradient(circle_at_50%_32px,transparent_28px,black_29px)]"
+            className="absolute inset-0 border-t bg-background/85 backdrop-blur-lg [mask-image:radial-gradient(circle_at_50%_32px,transparent_24px,black_24.5px)]"
           />
           <div className="relative mx-auto grid h-16 max-w-3xl grid-cols-5 items-center px-2">
             <TabLink to={browseTo('log')} label="Log" active={onBrowse && !wineView}>

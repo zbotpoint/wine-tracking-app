@@ -110,20 +110,20 @@
   background-image: none;
 }
 
-/* The log button as a drop of wine: a rich, partly see-through red body
-   over a blur of what's behind, with a bright reflection near the top,
-   light pooling at the bottom and inner shading for depth. No outer shadow:
+/* The log button as liquid glass tinted with wine: an even, partly
+   see-through red over a light blur, with light catching its rim (brighter
+   top-left, fainter bottom-right) and a soft inner glow. No hotspot or
+   shading, so it reads as a flat pane of liquid, not a ball. No outer shadow:
    it sits in a cut-out of the tab bar and would spill past it. */
 @utility wine-liquid {
-  background-color: rgb(170 25 55 / 0.6);
-  background-image:
-    radial-gradient(60% 40% at 35% 22%, rgb(255 255 255 / 0.4), transparent 70%),
-    radial-gradient(90% 60% at 50% 110%, rgb(255 90 120 / 0.45), transparent 70%);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background-color: rgb(170 25 55 / 0.5);
+  background-image: none;
+  -webkit-backdrop-filter: blur(8px) saturate(180%);
+  backdrop-filter: blur(8px) saturate(180%);
   box-shadow:
-    inset 0 -4px 10px rgb(90 5 25 / 0.45),
-    inset 0 2px 5px rgb(255 255 255 / 0.18);
+    inset 1.5px 1.5px 0 rgb(255 255 255 / 0.35),
+    inset -1px -1px 0 rgb(255 255 255 / 0.12),
+    inset 0 0 14px rgb(255 120 150 / 0.25);
 }
 
 /* iOS 26 home-screen apps size the viewport one status bar short of the
