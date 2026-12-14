@@ -11,6 +11,7 @@ import {
 import { Input } from '@/components/ui/input'
 import type { Suggestion } from '@/components/suggest-input'
 import { plainInputClass } from '@/components/value-display'
+import { dismissKeyboard } from '@/lib/keyboard'
 
 // Picks an existing wine or starts a new one. Opens full screen on phones so
 // the keyboard and a long list of wines have the whole screen to themselves.
@@ -93,7 +94,10 @@ export function WinePicker({
             className={plainInputClass}
           />
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
+        <div
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2"
+          onTouchMove={dismissKeyboard}
+        >
           {canCreate && (
             <button type="button" className={rowClass} onClick={create}>
               <Plus className="size-4 shrink-0" />

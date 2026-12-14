@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { plainInputClass, ValueDisplay, valueButtonClass } from '@/components/value-display'
+import { dismissKeyboard } from '@/lib/keyboard'
 import { useIsSmallScreen } from '@/lib/use-small-screen'
 import { cn } from '@/lib/utils'
 
@@ -160,7 +161,10 @@ export function SuggestInput({
             />
             {children && <div className="pt-3">{children}</div>}
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
+          <div
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2"
+            onTouchMove={dismissKeyboard}
+          >
             {canCreate && (
               <button type="button" className={rowClass} onClick={commitFreeText}>
                 <Plus className="size-4 shrink-0" />

@@ -12,6 +12,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { plainInputClass } from '@/components/value-display'
+import { dismissKeyboard } from '@/lib/keyboard'
 import { useIsSmallScreen } from '@/lib/use-small-screen'
 import { cn } from '@/lib/utils'
 
@@ -100,7 +101,10 @@ export function FilterSelect({
           />
         </div>
       )}
-      <div className={cn('overflow-y-auto overscroll-contain p-1', fullScreen ? 'min-h-0 flex-1 px-2' : 'max-h-64')}>
+      <div
+        className={cn('overflow-y-auto overscroll-contain p-1', fullScreen ? 'min-h-0 flex-1 px-2' : 'max-h-64')}
+        onTouchMove={dismissKeyboard}
+      >
         <button type="button" className={optionClass} onClick={() => choose(null)}>
           <span className="flex-1 truncate">{anyLabel}</span>
           {value === null && <Check className="size-4 shrink-0" />}
