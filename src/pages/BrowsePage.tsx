@@ -137,7 +137,10 @@ export function BrowsePage() {
   const regionOptions = regions
     .filter((r) => used.regions.has(r.id))
     .filter((r) => !filters.country || r.country_code === filters.country)
-    .map((region) => ({ value: region.id, label: region.name }))
+    .map((region) => ({
+      value: region.id,
+      label: `${region.name} ${countryFlag(region.country_code)}`,
+    }))
 
   const varietalOptions = varietals
     .filter((v) => used.varietals.has(v.id))

@@ -60,21 +60,23 @@ export function Layout() {
   const wineView = searchParams.get('view') === 'wines'
 
   return (
-    // A full-height shell: only the content area scrolls and the tab bar is a
-    // regular flex child, so iOS can't leave it stranded mid-screen the way it
-    // does with position: fixed after the keyboard closes.
-    <div className="flex h-dvh flex-col bg-background">
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+    // A full-height shell that never scrolls itself: only the content area
+    // does. The tab bar is positioned against the shell rather than the
+    // viewport, so iOS can't leave it stranded mid-screen the way it does with
+    // position: fixed after the keyboard closes, yet content still scrolls
+    // behind it for the frosted effect.
+    <div className="relative h-dvh bg-background">
+      <div ref={scrollRef} className="h-full overflow-x-hidden overflow-y-auto">
         {/* The top inset keeps content clear of the iOS status bar when
-            launched as a home-screen app. */}
-        <main className="mx-auto w-full max-w-3xl px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-10">
+            launched as a home-screen app; the bottom padding clears the bar. */}
+        <main className="mx-auto w-full max-w-3xl px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
           <Outlet />
         </main>
       </div>
       <nav
         aria-label="Main"
         className={cn(
-          'shrink-0 border-t bg-background pb-[env(safe-area-inset-bottom)]',
+          'absolute inset-x-0 bottom-0 z-40 border-t bg-background/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg',
           typing && 'max-sm:hidden',
         )}
       >
@@ -92,7 +94,7 @@ export function Layout() {
           <Link
             to="/log"
             aria-label="Log a wine"
-            className="mx-auto flex size-12 items-center justify-center rounded-md bg-primary text-primary-foreground transition-colors hover:bg-primary/85"
+            className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/85"
           >
             <Plus className="size-[22px]" strokeWidth={2.5} />
           </Link>
