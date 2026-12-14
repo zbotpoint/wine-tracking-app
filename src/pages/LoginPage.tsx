@@ -42,13 +42,13 @@ export function LoginPage() {
 
   return (
     // Anchored near the top rather than centred, so the iPhone keyboard
-    // doesn't cover the fields (the page itself doesn't scroll). Pinned to
-    // the screen edges like the app shell, so the Sign in bar at the bottom
-    // reaches the real bottom edge.
-    <div className="fixed inset-0 bg-background px-6 pt-[calc(var(--top-clearance)+3rem)]">
+    // doesn't cover the fields (the page itself doesn't scroll). Sized like
+    // the app shell (see layout.tsx), so the Sign in bar at the bottom reaches
+    // the real bottom edge.
+    <div className="fixed inset-x-0 top-0 h-dvh [@media(display-mode:standalone)]:h-[100vh] bg-background px-6 pt-[calc(var(--top-clearance)+3rem)]">
       <div className="mx-auto w-full max-w-sm space-y-14">
         <div className="space-y-5">
-          <GlassIcon className="size-11 text-[#B23A3F]" />
+          <GlassIcon className="size-11 text-primary" />
           <h1 className="text-5xl leading-none font-bold tracking-[-0.045em]">Wine Log</h1>
         </div>
         <form onSubmit={onSubmit} className="space-y-8">
@@ -79,7 +79,8 @@ export function LoginPage() {
           <FieldError message={error ?? undefined} />
           <Button
             type="submit"
-            className="absolute inset-x-0 bottom-0 h-auto rounded-none pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-base"
+            variant="ghost"
+            className="absolute inset-x-0 bottom-0 h-auto rounded-none bg-primary pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-base text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground"
             disabled={submitting}
           >
             {submitting ? 'Signing in…' : 'Sign in'}

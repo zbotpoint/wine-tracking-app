@@ -97,9 +97,10 @@ export function Layout() {
     // A fixed shell that never scrolls itself: only the content area does, and
     // the tab bar sits at the shell's bottom with content scrolling behind it
     // for the frosted effect. Because nothing else is in the page, the window
-    // has nothing to scroll out of place. (See index.css for the iOS
-    // home-screen fix that lets it reach the bottom of the screen.)
-    <div className="fixed inset-0 bg-background">
+    // has nothing to scroll out of place. In the iOS home-screen app, 100dvh
+    // and inset: 0 come up one status bar short of the screen (WebKit bug
+    // 301108); 100vh is the full height there. (See also index.css.)
+    <div className="fixed inset-x-0 top-0 h-dvh [@media(display-mode:standalone)]:h-[100vh] bg-background">
       <div ref={scrollRef} className="h-full overflow-x-hidden overflow-y-auto">
         {/* The top inset keeps content clear of the iOS status bar when
             launched as a home-screen app; the bottom padding clears the bar. */}
