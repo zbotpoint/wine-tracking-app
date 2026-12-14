@@ -114,9 +114,20 @@
   background-image: none;
   -webkit-backdrop-filter: blur(8px) saturate(180%);
   backdrop-filter: blur(8px) saturate(180%);
-  box-shadow:
-    inset 0 0 0 0.5px rgb(255 160 185 / 0.25),
-    inset 0 0 14px rgb(255 120 150 / 0.25);
+  box-shadow: inset 0 0 14px rgb(255 120 150 / 0.25);
+  position: relative;
+
+  /* The hairline is a real border on an overlay rather than a box-shadow: a
+     0.5px shadow is anti-aliased and comes out lopsided when the element sits
+     on a fractional pixel, while borders snap evenly to device pixels. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 0.5px solid rgb(255 160 185 / 0.25);
+    border-radius: inherit;
+    pointer-events: none;
+  }
 }
 
 /* iOS 26 home-screen apps size the viewport one status bar short of the
