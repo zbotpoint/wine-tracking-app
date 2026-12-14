@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Plus, Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -25,6 +25,7 @@ export function WinePicker({
   onCreate: (name: string) => void
 }) {
   const [open, setOpen] = useState(false)
+  const searchRef = useRef<HTMLInputElement>(null)
   // Choosing the wine is the first step of logging one, so the picker opens
   // as soon as it appears. From an effect, so the tap that got here has
   // finished first.
@@ -74,6 +75,12 @@ export function WinePicker({
         // Full screen there is no outside to tap; ignoring outside
         // interactions keeps the tap that opened it from closing it.
         onInteractOutside={(e) => e.preventDefault()}
+        // Focus the search box, not the first button (Close) as the dialog
+        // would by default.
+        onOpenAutoFocus={(e) => {
+          e.preventDefault()
+          searchRef.current?.focus()
+        }}
         showCloseButton={false}
         className="flex flex-col gap-0 p-0 sm:h-[min(40rem,85dvh)] sm:max-w-lg max-sm:inset-0 max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none max-sm:pt-(--top-clearance) max-sm:pb-[max(env(safe-area-inset-bottom),var(--keyboard-inset))] max-sm:ring-0 max-sm:data-open:zoom-in-100 max-sm:data-closed:zoom-out-100"
       >
@@ -87,7 +94,7 @@ export function WinePicker({
         </div>
         <div className="border-b px-4 pb-3">
           <Input
-            autoFocus
+            ref={searchRef}
             autoComplete="off"
             value={text}
             onChange={(e) => setText(e.target.value)}

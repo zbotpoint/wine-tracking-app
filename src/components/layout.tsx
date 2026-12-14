@@ -4,6 +4,7 @@ import { BarChart3, LogOut, NotebookPen, Plus, UserRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { GlassIcon } from '@/components/wine-bits'
+import { primeKeyboard } from '@/lib/keyboard'
 import { supabase, AUTH_LINK_TYPE } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 
@@ -124,6 +125,9 @@ export function Layout() {
           <Link
             to="/log"
             aria-label="Log a wine"
+            // The wine search opens with its text box focused; bring the
+            // keyboard up within this tap so iOS allows it.
+            onClick={primeKeyboard}
             className="mx-auto flex size-12 items-center justify-center rounded-full glass-accent text-primary-foreground transition-[filter] hover:brightness-125"
           >
             <Plus className="size-[22px]" strokeWidth={2.5} />
