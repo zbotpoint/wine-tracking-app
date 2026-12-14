@@ -21,6 +21,11 @@ export type FilterOption = {
 
 const SEARCH_THRESHOLD = 8
 
+// A full-width "Label ··· Value ⌄" row, shared with the plain selects in the
+// filters panel so every filter looks the same.
+export const filterRowClass =
+  'flex h-14 w-full items-center gap-3 border-b text-base whitespace-nowrap outline-none focus-visible:bg-accent/50 disabled:cursor-not-allowed disabled:opacity-50'
+
 // Below Tailwind's `sm` breakpoint the picker opens full screen, so the
 // on-screen keyboard can't push a floating list around.
 const SMALL_SCREEN_QUERY = '(max-width: 639px)'
@@ -76,20 +81,17 @@ export function FilterSelect({
   }
 
   const trigger = (
-    // Mirrors SelectTrigger size="sm" so filters look identical whether
-    // they're a native select or this searchable picker.
     <button
       type="button"
       role="combobox"
       aria-expanded={open}
       disabled={disabled}
-      className={cn(
-        'flex h-8 w-fit shrink-0 items-center justify-between gap-1.5 rounded-md border border-input bg-input/30 py-2 pr-2 pl-2.5 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none hover:bg-input/50 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50',
-        // Matches the native trigger's data-placeholder styling.
-        !selected && 'text-muted-foreground',
-      )}
+      className={filterRowClass}
     >
-      <span className="truncate">{selected?.label ?? label}</span>
+      <span className="mr-auto">{label}</span>
+      <span className={cn('truncate', !selected && 'text-muted-foreground')}>
+        {selected?.label ?? anyLabel}
+      </span>
       <ChevronDown className="pointer-events-none size-4 shrink-0 text-muted-foreground" />
     </button>
   )
@@ -162,7 +164,7 @@ export function FilterSelect({
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-      <PopoverContent className="w-56 p-0" align="start">
+      <PopoverContent className="w-56 p-0" align="end">
         {picker}
       </PopoverContent>
     </Popover>

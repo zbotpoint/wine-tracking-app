@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { BarChart3, LogOut, NotebookPen, Plus, UserRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,20 @@ export function Layout() {
   const location = useLocation()
   const [searchParams] = useSearchParams()
   const redirected = useRef(false)
+
+  // iOS lifts fixed elements above the on-screen keyboard, so the tab bar
+  // floats mid-screen while typing. Hide it whenever a text field has focus.
+  const [typing, setTyping] = useState(false)
+  useEffect(() => {
+    const onFocusIn = (e: FocusEvent) => setTyping(isTextField(e.target))
+    const onFocusOut = (e: FocusEvent) => setTyping(isTextField(e.relatedTarget))
+    document.addEventListener('focusin', onFocusIn)
+    document.addEventListener('focusout', onFocusOut)
+    return () => {
+      document.removeEventListener('focusin', onFocusIn)
+      document.removeEventListener('focusout', onFocusOut)
+    }
+  }, [])
 
   // Invite/recovery links land authenticated but without a chosen password.
   useEffect(() => {
@@ -47,7 +61,10 @@ export function Layout() {
       </main>
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg"
+        className={cn(
+          'fixed inset-x-0 bottom-0 z-40 border-t bg-background/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg',
+          typing && 'max-sm:hidden',
+        )}
       >
         <div className="mx-auto grid h-16 max-w-3xl grid-cols-5 items-center px-2">
           <TabLink to={browseTo('log')} label="Log" active={onBrowse && !wineView}>
@@ -88,6 +105,14 @@ export function Layout() {
       </nav>
     </div>
   )
+}
+
+const NON_TEXT_INPUT_TYPES = new Set(['button', 'checkbox', 'file', 'radio', 'reset', 'submit'])
+
+function isTextField(target: EventTarget | null) {
+  if (target instanceof HTMLTextAreaElement) return true
+  if (target instanceof HTMLInputElement) return !NON_TEXT_INPUT_TYPES.has(target.type)
+  return target instanceof HTMLElement && target.isContentEditable
 }
 
 function tabClass(active: boolean) {

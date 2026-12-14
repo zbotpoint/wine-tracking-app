@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
-import { FilterSelect } from '@/components/filter-select'
+import { FilterSelect, filterRowClass } from '@/components/filter-select'
 import {
   ColourGlass,
   FlavourBadge,
@@ -50,6 +50,12 @@ import {
 import { cn } from '@/lib/utils'
 
 const ANY = 'any'
+
+// Restyles SelectTrigger as a filters-panel row.
+const selectRowClass = cn(
+  filterRowClass,
+  'justify-start rounded-none border-0 border-b px-0 py-0 shadow-none data-[size=default]:h-14 dark:bg-transparent dark:hover:bg-transparent',
+)
 
 function wineMatches(wine: WineWithRefs, filters: BrowseFilters, q: string) {
   if (filters.colour && wine.colour !== filters.colour) return false
@@ -179,7 +185,7 @@ export function BrowsePage() {
                     </Button>
                   </DialogClose>
                 </DialogHeader>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-col border-t">
                   <Select
                     value={filters.colour ?? ''}
                     onValueChange={(colour) =>
@@ -188,8 +194,9 @@ export function BrowsePage() {
                       })
                     }
                   >
-                    <SelectTrigger size="sm" className="shrink-0">
-                      <SelectValue placeholder="Colour" />
+                    <SelectTrigger className={selectRowClass}>
+                      <span className="mr-auto text-foreground">Colour</span>
+                      <SelectValue placeholder="Any colour" />
                     </SelectTrigger>
                     <SelectContent className="w-[var(--radix-select-trigger-width)] min-w-0">
                       <SelectItem value={ANY}>Any colour</SelectItem>
@@ -227,8 +234,9 @@ export function BrowsePage() {
                       update({ minRating: minRating === ANY ? null : Number(minRating) })
                     }
                   >
-                    <SelectTrigger size="sm" className="shrink-0">
-                      <SelectValue placeholder="Rating" />
+                    <SelectTrigger className={selectRowClass}>
+                      <span className="mr-auto text-foreground">Rating</span>
+                      <SelectValue placeholder="Any rating" />
                     </SelectTrigger>
                     <SelectContent className="w-[var(--radix-select-trigger-width)] min-w-0">
                       <SelectItem value={ANY}>Any rating</SelectItem>
