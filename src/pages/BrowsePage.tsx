@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { ListFilter, Search, X } from 'lucide-react'
@@ -13,15 +13,8 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
-import { FilterSelect, filterRowClass } from '@/components/filter-select'
+import { FilterSelect } from '@/components/filter-select'
 import {
   ColourGlass,
   FlavourBadge,
@@ -49,13 +42,7 @@ import {
 } from '@/lib/schemas/filters'
 import { cn } from '@/lib/utils'
 
-const ANY = 'any'
-
-// Restyles SelectTrigger as a filters-panel row.
-const selectRowClass = cn(
-  filterRowClass,
-  'justify-start rounded-none border-0 border-b border-border bg-transparent px-0 py-0 hover:bg-transparent data-[size=default]:h-14',
-)
+const MIN_RATINGS = [5, 6, 7, 8, 9]
 
 function wineMatches(wine: WineWithRefs, filters: BrowseFilters, q: string) {
   if (filters.colour && wine.colour !== filters.colour) return false
@@ -194,27 +181,16 @@ export function BrowsePage() {
                   </DialogClose>
                 </DialogHeader>
                 <div className="flex flex-col border-t">
-                  <Select
-                    value={filters.colour ?? ''}
-                    onValueChange={(colour) =>
-                      update({
-                        colour: colour === ANY ? null : (colour as BrowseFilters['colour']),
-                      })
-                    }
-                  >
-                    <SelectTrigger className={selectRowClass}>
-                      <span className="mr-auto text-foreground">Colour</span>
-                      <SelectValue placeholder="Any colour" />
-                    </SelectTrigger>
-                    <SelectContent className="w-[var(--radix-select-trigger-width)] min-w-0">
-                      <SelectItem value={ANY}>Any colour</SelectItem>
-                      {COLOURS.map((colour) => (
-                        <SelectItem key={colour} value={colour}>
-                          <ColourGlass colour={colour} withLabel />
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <ChoiceRow
+                    label="Colour"
+                    anyLabel="Any colour"
+                    value={filters.colour}
+                    options={COLOURS.map((colour) => ({
+                      value: colour,
+                      node: <ColourGlass colour={colour} withLabel />,
+                    }))}
+                    onChange={(colour) => update({ colour })}
+                  />
                   <FilterSelect
                     label="Country"
                     anyLabel="Any country"
@@ -236,27 +212,20 @@ export function BrowsePage() {
                     options={varietalOptions}
                     onChange={(varietal) => update({ varietal })}
                   />
-                  <Select
-                    value={filters.minRating != null ? String(filters.minRating) : ''}
-                    onValueChange={(minRating) =>
-                      update({ minRating: minRating === ANY ? null : Number(minRating) })
-                    }
-                  >
-                    <SelectTrigger className={selectRowClass}>
-                      <span className="mr-auto text-foreground">Rating</span>
-                      <SelectValue placeholder="Any rating" />
-                    </SelectTrigger>
-                    <SelectContent className="w-[var(--radix-select-trigger-width)] min-w-0">
-                      <SelectItem value={ANY}>Any rating</SelectItem>
-                      {[9, 8, 7, 6, 5].map((rating) => (
-                        <SelectItem key={rating} value={String(rating)}>
-                          <span className="inline-flex items-center gap-1">
-                            {rating}+ <GrapeIcon className="size-3.5 text-[#8E4585]" />
-                          </span>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <ChoiceRow
+                    label="Rating"
+                    anyLabel="Any rating"
+                    value={filters.minRating}
+                    options={MIN_RATINGS.map((rating) => ({
+                      value: rating,
+                      node: (
+                        <span className="inline-flex items-center gap-1">
+                          {rating}+ <GrapeIcon className="size-3.5 text-[#8E4585]" />
+                        </span>
+                      ),
+                    }))}
+                    onChange={(minRating) => update({ minRating })}
+                  />
                 </div>
                 <DialogFooter className="max-sm:mt-auto">
                   {activeFilterCount > 0 && (
@@ -347,6 +316,56 @@ export function BrowsePage() {
       ) : (
         <WineGrid tastings={filtered} photoUrls={photoUrls} />
       )}
+    </div>
+  )
+}
+
+// A filters-panel row whose options are all visible as buttons. Tapping the
+// selected option again clears it, as does "Any".
+function ChoiceRow<T extends string | number>({
+  label,
+  anyLabel,
+  value,
+  options,
+  onChange,
+}: {
+  label: string
+  anyLabel: string
+  value: T | null
+  options: { value: T; node: ReactNode }[]
+  onChange: (value: T | null) => void
+}) {
+  const choiceClass = (selected: boolean) =>
+    cn(
+      'flex h-9 items-center rounded-md px-3 text-sm font-medium transition-colors',
+      selected
+        ? 'bg-foreground text-background'
+        : 'bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground',
+    )
+  return (
+    <div className="space-y-3 border-b py-4" role="group" aria-label={label}>
+      <p className="text-base">{label}</p>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          aria-pressed={value === null}
+          className={choiceClass(value === null)}
+          onClick={() => onChange(null)}
+        >
+          {anyLabel}
+        </button>
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={option.value === value}
+            className={choiceClass(option.value === value)}
+            onClick={() => onChange(option.value === value ? null : option.value)}
+          >
+            {option.node}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

@@ -69,7 +69,7 @@ export function Layout() {
       <div ref={scrollRef} className="h-full overflow-x-hidden overflow-y-auto">
         {/* The top inset keeps content clear of the iOS status bar when
             launched as a home-screen app; the bottom padding clears the bar. */}
-        <main className="mx-auto w-full max-w-3xl px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
+        <main className="mx-auto w-full max-w-3xl px-4 pt-[calc(max(env(safe-area-inset-top),3.5rem)+1.25rem)] pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
           <Outlet />
         </main>
       </div>

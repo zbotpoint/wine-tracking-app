@@ -39,8 +39,8 @@ function App() {
       {/* Clear the iOS status bar, which the home-screen app draws over. */}
       <Toaster
         position="top-center"
-        offset={{ top: 'calc(env(safe-area-inset-top) + 16px)' }}
-        mobileOffset={{ top: 'calc(env(safe-area-inset-top) + 16px)' }}
+        offset={{ top: 'calc(max(env(safe-area-inset-top), 3.5rem) + 1rem)' }}
+        mobileOffset={{ top: 'calc(max(env(safe-area-inset-top), 3.5rem) + 1rem)' }}
       />
     </AuthProvider>
   )

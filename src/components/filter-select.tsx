@@ -21,9 +21,8 @@ export type FilterOption = {
 
 const SEARCH_THRESHOLD = 8
 
-// A full-width "Label ··· Value ⌄" row, shared with the plain selects in the
-// filters panel so every filter looks the same.
-export const filterRowClass =
+// A full-width "Label ··· Value ⌄" row in the filters panel.
+const filterRowClass =
   'flex h-14 w-full items-center gap-3 border-b text-base whitespace-nowrap outline-none focus-visible:bg-accent/50 disabled:cursor-not-allowed disabled:opacity-50'
 
 // Below Tailwind's `sm` breakpoint the picker opens full screen, so the

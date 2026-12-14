@@ -64,7 +64,7 @@ export function StatsPage() {
           <SelectTrigger size="sm">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent position="popper" align="end">
             {profiles.map((profile) => (
               <SelectItem key={profile.id} value={profile.id}>
                 {profile.id === userId ? 'Me' : profile.display_name}
