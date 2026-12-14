@@ -100,7 +100,7 @@ export function FilterSelect({
           />
         </div>
       )}
-      <div className={cn('overflow-y-auto p-1', fullScreen ? 'min-h-0 flex-1 px-2' : 'max-h-64')}>
+      <div className={cn('overflow-y-auto overscroll-contain p-1', fullScreen ? 'min-h-0 flex-1 px-2' : 'max-h-64')}>
         <button type="button" className={optionClass} onClick={() => choose(null)}>
           <span className="flex-1 truncate">{anyLabel}</span>
           {value === null && <Check className="size-4 shrink-0" />}
@@ -130,7 +130,7 @@ export function FilterSelect({
         <DialogContent
           aria-describedby={undefined}
           showCloseButton={false}
-          className="inset-0 top-0 left-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none p-0 pt-(--top-clearance) pb-[env(safe-area-inset-bottom)] ring-0 data-open:zoom-in-100 data-closed:zoom-out-100"
+          className="inset-x-0 top-(--visible-top) left-0 flex h-(--visible-height) max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none p-0 pt-(--top-clearance) pb-[env(safe-area-inset-bottom)] ring-0 data-open:zoom-in-100 data-closed:zoom-out-100"
         >
           <div className="flex items-center justify-between gap-2 py-2 pr-2 pl-4">
             <DialogTitle className="text-lg">{label}</DialogTitle>
