@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
-import { LogOut, Plus, UserRound } from 'lucide-react'
+import { LogOut, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { ChartBarIcon, GlassIcon, NotepadIcon } from '@/components/wine-bits'
+import { ChartBarIcon, GlassIcon, NotepadIcon, UserIcon } from '@/components/wine-bits'
 import { primeKeyboard } from '@/lib/keyboard'
 import { supabase, AUTH_LINK_TYPE } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
@@ -138,7 +138,7 @@ export function Layout() {
           <Popover>
             <PopoverTrigger asChild>
               <button type="button" className={tabClass(false)}>
-                <UserRound className="size-[22px]" />
+                <UserIcon className="size-[22px]" />
                 Account
               </button>
             </PopoverTrigger>
