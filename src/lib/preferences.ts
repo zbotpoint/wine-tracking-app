@@ -18,6 +18,20 @@ export function setDefaultCurrency(currency: string | null) {
   else localStorage.removeItem(DEFAULT_CURRENCY_KEY)
 }
 
+const RATING_SCALE_KEY = 'wineLog.ratingScale'
+
+// How the Log shows a tasting's rating: the score with ten grapes, or the
+// score alone.
+export type RatingScale = 'grapes' | 'number'
+
+export function getRatingScale(): RatingScale {
+  return localStorage.getItem(RATING_SCALE_KEY) === 'number' ? 'number' : 'grapes'
+}
+
+export function setRatingScale(scale: RatingScale) {
+  localStorage.setItem(RATING_SCALE_KEY, scale)
+}
+
 export type Theme = 'dark' | 'light'
 
 export function getTheme(): Theme {

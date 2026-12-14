@@ -33,6 +33,7 @@ import {
   formatCountry,
 } from '@/lib/labels'
 import { signedUrlsQuery } from '@/lib/photos'
+import { getRatingScale } from '@/lib/preferences'
 import { countriesQuery, regionsQuery, varietalsQuery } from '@/lib/queries/lookups'
 import { tastingsQuery, type TastingWithWine, type WineWithRefs } from '@/lib/queries/tastings'
 import {
@@ -431,6 +432,8 @@ function TastingFeed({
   tastings: TastingWithWine[]
   photoUrls: Record<string, string>
 }) {
+  // Read on render: it's changed on the Preferences page, a different route.
+  const ratingScale = getRatingScale()
   return (
     <ul className="space-y-14">
       {tastings.map((t) => {
@@ -507,7 +510,7 @@ function TastingFeed({
                   >
                     {t.rating}
                   </span>
-                  <GrapeRow rating={t.rating} />
+                  {ratingScale === 'grapes' && <GrapeRow rating={t.rating} />}
                 </p>
               )}
               {t.tasting_flavours.length > 0 && (
