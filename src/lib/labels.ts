@@ -8,6 +8,7 @@ export const COLOUR_LABELS: Record<Enums<'wine_colour'>, string> = {
   sparkling: 'Sparkling',
   fortified: 'Fortified',
   dessert: 'Dessert',
+  rice: 'Rice',
 }
 
 // The canonical wine-colour palette, used everywhere a coloured glass renders.
@@ -19,6 +20,7 @@ export const COLOUR_TEXT_CLASSES: Record<Enums<'wine_colour'>, string> = {
   sparkling: 'text-[#F2C744]',
   fortified: 'text-[#7E4D72]',
   dessert: 'text-[#DCEDFF]',
+  rice: 'text-[#F4F1E6]',
 }
 
 export const VESSEL_LABELS: Record<Enums<'vessel_type'>, string> = {

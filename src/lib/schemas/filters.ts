@@ -5,7 +5,7 @@ import { z } from 'zod'
 export const browseFiltersSchema = z.object({
   view: z.enum(['log', 'wines']).catch('log'),
   owner: z.string().catch('me'), // 'me' | 'all' | profile id
-  colour: z.enum(['red', 'white', 'rose', 'orange', 'sparkling', 'fortified', 'dessert']).nullable().catch(null),
+  colour: z.enum(['red', 'white', 'rose', 'orange', 'sparkling', 'fortified', 'dessert', 'rice']).nullable().catch(null),
   country: z.string().length(2).nullable().catch(null),
   region: z.string().nullable().catch(null), // region id
   varietal: z.string().nullable().catch(null), // varietal id

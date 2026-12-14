@@ -389,6 +389,7 @@ export type Database = {
         | 'sparkling'
         | 'fortified'
         | 'dessert'
+        | 'rice'
     }
     CompositeTypes: Record<string, never>
   }
