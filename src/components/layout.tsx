@@ -92,12 +92,15 @@ export function Layout() {
           <Outlet />
         </main>
       </div>
-      <nav
-        aria-label="Main"
-        className={cn(
-          'absolute inset-x-0 bottom-0 z-40 border-t bg-background/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg',
-          typing && 'max-sm:hidden',
-        )}
+      {/* Log a wine is a focused task with its own Save bar in this spot. */}
+      {location.pathname !== '/log' && (
+        <nav
+          aria-label="Main"
+          className={cn(
+            'absolute inset-x-0 bottom-0 z-40 border-t bg-background/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg',
+            typing && 'max-sm:hidden',
+  
+      )}
       >
         <div className="mx-auto grid h-16 max-w-3xl grid-cols-5 items-center px-2">
           <TabLink to={browseTo('log')} label="Log" active={onBrowse && !wineView}>
@@ -136,6 +139,7 @@ export function Layout() {
           </Popover>
         </div>
       </nav>
+      )}
     </div>
   )
 }

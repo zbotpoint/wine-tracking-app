@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SectionCard } from '@/components/section-card'
 import { OccasionFields, RatingNotesFields } from '@/components/tasting-fields'
@@ -23,6 +24,7 @@ type WineChoice = { kind: 'unset' } | { kind: 'existing'; wineId: string } | { k
 export function LogTastingPage() {
   const userId = useUserId()
   const navigate = useNavigate()
+  const location = useLocation()
   const queryClient = useQueryClient()
   const [searchParams] = useSearchParams()
   const { data: wines = [] } = useQuery(winesQuery)
@@ -114,7 +116,21 @@ export function LogTastingPage() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <h1 className="text-4xl font-bold tracking-[-0.04em]">Log a wine</h1>
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-4xl font-bold tracking-[-0.04em]">Log a wine</h1>
+        {/* The tab bar is hidden here, so this is the way out. Opened
+            directly (no history), it goes to the log instead of leaving. */}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="-mr-2 size-11"
+          aria-label="Close"
+          onClick={() => (location.key === 'default' ? navigate('/') : navigate(-1))}
+        >
+          <X className="size-6" />
+        </Button>
+      </div>
 
       <SectionCard title="The Wine" accent="wine" action={changeButton}>
         {choice.kind === 'unset' && (
@@ -179,8 +195,12 @@ export function LogTastingPage() {
       </SectionCard>
 
       {wineChosen && (
-        <Button type="submit" size="lg" className="h-12 w-full sm:w-auto" disabled={mutation.isPending}>
-          {mutation.isPending ? 'Saving…' : 'Save tasting'}
+        <Button
+          type="submit"
+          className="fixed inset-x-0 bottom-0 z-40 h-auto rounded-none pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-base"
+          disabled={mutation.isPending}
+        >
+          {mutation.isPending ? 'Saving…' : 'Save'}
         </Button>
       )}
     </form>
