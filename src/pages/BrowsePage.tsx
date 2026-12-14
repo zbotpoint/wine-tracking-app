@@ -156,7 +156,7 @@ export function BrowsePage() {
             </Button>
             <Dialog>
               <DialogTrigger asChild>
-                <Button variant="secondary" className="h-9 pr-3.5 pl-3">
+                <Button variant="outline" className="h-9 pr-3.5 pl-3">
                   <ListFilter className="size-4" />
                   Filters
                   {activeFilterCount > 0 && (
@@ -342,7 +342,7 @@ function ChoiceRow<T extends string | number>({
       'flex h-9 items-center rounded-md px-3 text-sm font-medium transition-colors',
       selected
         ? 'bg-primary text-primary-foreground'
-        : 'bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground',
+        : 'text-muted-foreground hover:bg-accent hover:text-foreground',
     )
   return (
     <div className="space-y-3 border-b py-4" role="group" aria-label={label}>

@@ -34,7 +34,7 @@ function vintageButtonClass(selected: boolean) {
     'flex h-9 items-center rounded-md px-3 text-sm font-medium tabular-nums transition-colors',
     selected
       ? 'bg-primary text-primary-foreground'
-      : 'bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground',
+      : 'text-muted-foreground hover:bg-accent hover:text-foreground',
   )
 }
 
@@ -174,7 +174,7 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
                     'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
                     field.value === c
                       ? 'bg-primary text-primary-foreground'
-                      : 'bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground',
+                      : 'text-muted-foreground hover:bg-accent hover:text-foreground',
                   )}
                   onClick={() => field.onChange(field.value === c ? null : c)}
                 >
