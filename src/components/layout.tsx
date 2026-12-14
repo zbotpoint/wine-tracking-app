@@ -149,7 +149,7 @@ export function Layout() {
               aria-label="Log a wine"
               onClick={openWinePicker}
               // The shared accent, mixed a little further towards the page colour.
-              style={{ backgroundColor: 'rgb(119 20 41 / 0.65)' }}
+              style={{ backgroundColor: 'rgb(103 19 37 / 0.65)' }}
               className="wine-accent mx-auto flex size-13 items-center justify-center rounded-full text-primary-foreground transition-[filter] hover:brightness-125"
             >
               <Plus className="size-[22px]" strokeWidth={2.5} />
