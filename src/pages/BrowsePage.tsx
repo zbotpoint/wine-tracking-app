@@ -54,7 +54,7 @@ const ANY = 'any'
 // Restyles SelectTrigger as a filters-panel row.
 const selectRowClass = cn(
   filterRowClass,
-  'justify-start rounded-none border-0 border-b px-0 py-0 shadow-none data-[size=default]:h-14 dark:bg-transparent dark:hover:bg-transparent',
+  'justify-start rounded-none border-0 border-b border-border bg-transparent px-0 py-0 hover:bg-transparent data-[size=default]:h-14',
 )
 
 function wineMatches(wine: WineWithRefs, filters: BrowseFilters, q: string) {
@@ -83,17 +83,23 @@ export function BrowsePage() {
     setSearchParams(filtersToParams({ ...filters, ...partial }), { replace: true })
   }
 
-  const ownerId = filters.owner === 'me' ? userId : filters.owner === 'all' ? null : filters.owner
+  const ownerId =
+    filters.owner === 'me'
+      ? userId
+      : filters.owner === 'all' || filters.owner === 'others'
+        ? null
+        : filters.owner
   const q = filters.q.trim().toLowerCase()
 
   const filtered = useMemo(() => {
     if (!tastings) return []
     return tastings.filter((t) => {
       if (ownerId && t.user_id !== ownerId) return false
+      if (filters.owner === 'others' && t.user_id === userId) return false
       if (filters.minRating && (t.rating == null || t.rating < filters.minRating)) return false
       return wineMatches(t.wine, filters, q)
     })
-  }, [tastings, filters, ownerId, q])
+  }, [tastings, filters, ownerId, userId, q])
 
   const photoPaths = useMemo(
     () => [...new Set(filtered.map((t) => t.photo_path).filter((p): p is string => p != null))],
@@ -148,7 +154,7 @@ export function BrowsePage() {
             <Button
               variant="ghost"
               size="icon"
-              className="size-11 rounded-full"
+              className="size-11"
               aria-label={searchOpen ? 'Close search' : 'Search'}
               aria-expanded={searchOpen}
               onClick={() => {
@@ -160,11 +166,11 @@ export function BrowsePage() {
             </Button>
             <Dialog>
               <DialogTrigger asChild>
-                <Button variant="secondary" className="h-9 rounded-full pr-3.5 pl-3">
+                <Button variant="secondary" className="h-9 pr-3.5 pl-3">
                   <ListFilter className="size-4" />
                   Filters
                   {activeFilterCount > 0 && (
-                    <span className="flex size-[18px] items-center justify-center rounded-full bg-foreground text-[11px] font-semibold text-background tabular-nums">
+                    <span className="flex size-[18px] items-center justify-center rounded-sm bg-foreground text-[11px] font-semibold text-background tabular-nums">
                       {activeFilterCount}
                     </span>
                   )}
@@ -279,7 +285,7 @@ export function BrowsePage() {
           {(
             [
               ['me', 'My wines'],
-              ['all', 'Everyone'],
+              ['others', 'Everyone else'],
             ] as const
           ).map(([owner, label]) => (
             <button
@@ -309,7 +315,7 @@ export function BrowsePage() {
             onChange={(e) => update({ q: e.target.value })}
             placeholder="Search wines…"
             aria-label="Search wines"
-            className="h-11 rounded-xl border-0 bg-muted pl-10 dark:bg-muted"
+            className="h-11 pl-10"
           />
         </div>
       )}

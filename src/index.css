@@ -85,7 +85,7 @@
     --chart-3: var(--palette-bordeaux);
     --chart-4: color-mix(in srgb, var(--palette-bordeaux) 75%, var(--palette-dark));
     --chart-5: color-mix(in srgb, var(--palette-bordeaux) 50%, var(--palette-dark));
-    --radius: 0.75rem;
+    --radius: 0.25rem;
     --sidebar: #161618;
     --sidebar-foreground: var(--palette-light);
     --sidebar-primary: var(--palette-bordeaux);

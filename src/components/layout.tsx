@@ -12,6 +12,13 @@ export function Layout() {
   const location = useLocation()
   const [searchParams] = useSearchParams()
   const redirected = useRef(false)
+  const scrollRef = useRef<HTMLDivElement>(null)
+
+  // The content area, not the window, scrolls, so each new screen has to be
+  // brought back to the top explicitly.
+  useEffect(() => {
+    scrollRef.current?.scrollTo(0, 0)
+  }, [location.pathname])
 
   // iOS lifts fixed elements above the on-screen keyboard, so the tab bar
   // floats mid-screen while typing. Hide it whenever a text field has focus.
@@ -53,16 +60,21 @@ export function Layout() {
   const wineView = searchParams.get('view') === 'wines'
 
   return (
-    <div className="min-h-svh bg-background">
-      {/* Insets keep content clear of the iOS status bar and home indicator
-          when launched as a home-screen app. */}
-      <main className="mx-auto w-full max-w-3xl px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))]">
-        <Outlet />
-      </main>
+    // A full-height shell: only the content area scrolls and the tab bar is a
+    // regular flex child, so iOS can't leave it stranded mid-screen the way it
+    // does with position: fixed after the keyboard closes.
+    <div className="flex h-dvh flex-col bg-background">
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+        {/* The top inset keeps content clear of the iOS status bar when
+            launched as a home-screen app. */}
+        <main className="mx-auto w-full max-w-3xl px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-10">
+          <Outlet />
+        </main>
+      </div>
       <nav
         aria-label="Main"
         className={cn(
-          'fixed inset-x-0 bottom-0 z-40 border-t bg-background/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg',
+          'shrink-0 border-t bg-background pb-[env(safe-area-inset-bottom)]',
           typing && 'max-sm:hidden',
         )}
       >
@@ -80,7 +92,7 @@ export function Layout() {
           <Link
             to="/log"
             aria-label="Log a wine"
-            className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/85"
+            className="mx-auto flex size-12 items-center justify-center rounded-md bg-primary text-primary-foreground transition-colors hover:bg-primary/85"
           >
             <Plus className="size-[22px]" strokeWidth={2.5} />
           </Link>

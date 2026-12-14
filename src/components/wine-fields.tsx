@@ -171,10 +171,10 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
                     type="button"
                     aria-pressed={field.value === c}
                     className={cn(
-                      'flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors',
+                      'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
                       field.value === c
-                        ? 'border-primary bg-primary text-primary-foreground'
-                        : 'border-input bg-input/30 text-muted-foreground hover:bg-accent/50 hover:text-foreground',
+                        ? 'bg-foreground text-background'
+                        : 'bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground',
                     )}
                     onClick={() => field.onChange(field.value === c ? null : c)}
                   >
