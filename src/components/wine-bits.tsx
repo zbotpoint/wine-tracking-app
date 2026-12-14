@@ -85,7 +85,7 @@ export function GrapeRow({ rating }: { rating: number }) {
       {Array.from({ length: 10 }, (_, i) => (
         <GrapeIcon
           key={i}
-          className={cn('size-[18px]', i < rating ? 'text-[#8E4585]' : 'text-[#2E2E30]')}
+          className={cn('size-[22px]', i < rating ? 'text-[#8E4585]' : 'text-[#2E2E30]')}
         />
       ))}
     </span>

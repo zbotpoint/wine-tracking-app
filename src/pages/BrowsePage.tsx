@@ -165,9 +165,19 @@ export function BrowsePage() {
                   )}
                 </Button>
               </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Filters</DialogTitle>
+              {/* Full screen on phones; a centred dialog from `sm` up. */}
+              <DialogContent
+                aria-describedby={undefined}
+                showCloseButton={false}
+                className="max-sm:inset-0 max-sm:top-0 max-sm:left-0 max-sm:flex max-sm:h-dvh max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:flex-col max-sm:rounded-none max-sm:px-4 max-sm:pt-[calc(0.5rem+env(safe-area-inset-top))] max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))] max-sm:ring-0 max-sm:data-open:zoom-in-100 max-sm:data-closed:zoom-out-100"
+              >
+                <DialogHeader className="flex-row items-center justify-between">
+                  <DialogTitle className="text-lg">Filters</DialogTitle>
+                  <DialogClose asChild>
+                    <Button variant="ghost" size="icon" className="-mr-2 size-11" aria-label="Close">
+                      <X className="size-5" />
+                    </Button>
+                  </DialogClose>
                 </DialogHeader>
                 <div className="flex flex-wrap items-center gap-2">
                   <Select
@@ -232,7 +242,7 @@ export function BrowsePage() {
                     </SelectContent>
                   </Select>
                 </div>
-                <DialogFooter>
+                <DialogFooter className="max-sm:mt-auto">
                   {activeFilterCount > 0 && (
                     <Button
                       variant="ghost"
