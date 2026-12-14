@@ -21,9 +21,22 @@ import { cn } from '@/lib/utils'
 import type { WineFormValues } from '@/lib/schemas/wine'
 
 const CURRENT_YEAR = new Date().getFullYear()
-const VINTAGE_YEARS = Array.from({ length: CURRENT_YEAR + 2 - 1980 }, (_, i) =>
-  String(CURRENT_YEAR + 1 - i),
+// This year and the five before it are buttons; anything older is picked
+// from a full list behind an "Older" button.
+const RECENT_VINTAGES = Array.from({ length: 6 }, (_, i) => CURRENT_YEAR - i)
+const OLDEST_RECENT_VINTAGE = CURRENT_YEAR - 5
+const OLDER_VINTAGES = Array.from({ length: OLDEST_RECENT_VINTAGE - 1980 }, (_, i) =>
+  String(OLDEST_RECENT_VINTAGE - 1 - i),
 )
+
+function vintageButtonClass(selected: boolean) {
+  return cn(
+    'flex h-9 items-center rounded-md px-3 text-sm font-medium tabular-nums transition-colors',
+    selected
+      ? 'bg-primary text-primary-foreground'
+      : 'bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground',
+  )
+}
 
 type Section =
   | 'colour'
@@ -53,8 +66,6 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
   const chosenVarietals = watch('varietals')
 
   const [open, setOpen] = useState<Set<Section>>(new Set())
-  // The field just added with its + button, whose picker opens straight away.
-  const [revealed, setRevealed] = useState<Section | null>(null)
   const [varietalText, setVarietalText] = useState('')
   const [vintageText, setVintageText] = useState('')
   const [countryText, setCountryText] = useState('')
@@ -78,7 +89,8 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
 
   // Keep type-ahead text in sync when form values change (picks, resets).
   useEffect(() => {
-    setVintageText(vintage != null ? String(vintage) : '')
+    // The Older picker only holds years older than the buttons.
+    setVintageText(vintage != null && vintage < OLDEST_RECENT_VINTAGE ? String(vintage) : '')
   }, [vintage])
   useEffect(() => {
     const country = countries.find((c) => c.code === countryCode)
@@ -97,7 +109,6 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
       setValue('vintage', CURRENT_YEAR - 1)
     }
     setOpen((prev) => new Set(prev).add(section))
-    setRevealed(section)
   }
 
   function remove(section: Section) {
@@ -181,21 +192,37 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
         <Controller
           control={control}
           name="vintage"
-          render={({ field }) => (
-            <SuggestInput
-              id="wine-vintage"
-              label="Vintage"
-              // Vintage is prefilled when added, so it can't key off being empty.
-              autoFocus={revealed === 'vintage'}
-              text={vintageText}
-              onTextChange={setVintageText}
-              inputMode="numeric"
-              placeholder={`1980–${CURRENT_YEAR + 1}`}
-              matchOnly
-              suggestions={VINTAGE_YEARS.map((y) => ({ value: y, label: y }))}
-              onPick={(s) => field.onChange(Number(s.value))}
-            />
-          )}
+          render={({ field }) => {
+            const older = field.value != null && field.value < OLDEST_RECENT_VINTAGE
+            return (
+              <div className="flex flex-wrap gap-2">
+                {RECENT_VINTAGES.map((year) => (
+                  <button
+                    key={year}
+                    type="button"
+                    aria-pressed={field.value === year}
+                    className={vintageButtonClass(field.value === year)}
+                    onClick={() => field.onChange(year)}
+                  >
+                    {year}
+                  </button>
+                ))}
+                <SuggestInput
+                  id="wine-vintage"
+                  label="Vintage"
+                  text={vintageText}
+                  onTextChange={setVintageText}
+                  inputMode="numeric"
+                  placeholder={`1980–${OLDEST_RECENT_VINTAGE - 1}`}
+                  matchOnly
+                  suggestions={OLDER_VINTAGES.map((y) => ({ value: y, label: y }))}
+                  onPick={(s) => field.onChange(Number(s.value))}
+                  triggerClassName={vintageButtonClass(older)}
+                  triggerContent={older ? field.value : 'Older'}
+                />
+              </div>
+            )
+          }}
         />
         <FieldError message={errors.vintage?.message} />
       </FieldSection>

@@ -42,6 +42,9 @@ type SuggestInputProps = {
   displayValue?: string
   // Rendered with the search box, e.g. removable chips for the picks so far.
   children?: ReactNode
+  // Replaces the bold value-and-pen that opens the picker, e.g. with a button.
+  triggerClassName?: string
+  triggerContent?: ReactNode
 }
 
 export function SuggestInput({
@@ -60,6 +63,8 @@ export function SuggestInput({
   autoFocus,
   displayValue,
   children,
+  triggerClassName = valueButtonClass,
+  triggerContent,
 }: SuggestInputProps) {
   const fullScreen = useIsSmallScreen()
   const [open, setOpen] = useState(false)
@@ -119,8 +124,8 @@ export function SuggestInput({
     return (
       <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : onLeave())}>
         <DialogTrigger asChild>
-          <button id={id} type="button" className={valueButtonClass}>
-            <ValueDisplay value={displayValue ?? text} placeholder={placeholder} />
+          <button id={id} type="button" className={triggerClassName}>
+            {triggerContent ?? <ValueDisplay value={displayValue ?? text} placeholder={placeholder} />}
           </button>
         </DialogTrigger>
         <DialogContent
@@ -190,8 +195,8 @@ export function SuggestInput({
 
   if (!editing) {
     return (
-      <button id={id} type="button" className={valueButtonClass} onClick={() => setEditing(true)}>
-        <ValueDisplay value={displayValue ?? text} placeholder={placeholder} />
+      <button id={id} type="button" className={triggerClassName} onClick={() => setEditing(true)}>
+        {triggerContent ?? <ValueDisplay value={displayValue ?? text} placeholder={placeholder} />}
       </button>
     )
   }
