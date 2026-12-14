@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { Controller, type UseFormReturn } from 'react-hook-form'
 import { useQuery } from '@tanstack/react-query'
 import { X } from 'lucide-react'
@@ -145,6 +145,235 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
     .sort()
     .map((p) => ({ value: p, label: p }))
 
+  // Fields render in the order they were added (Sets keep insertion order).
+  const sectionFields: Record<Section, ReactNode> = {
+    colour: (
+      <FieldSection label="Colour" onRemove={() => remove('colour')}>
+        <Controller
+          control={control}
+          name="colour"
+          render={({ field }) => (
+            <div className="flex flex-wrap gap-1.5">
+              {COLOURS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  aria-pressed={field.value === c}
+                  className={cn(
+                    'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+                    field.value === c
+                      ? 'bg-foreground text-background'
+                      : 'bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground',
+                  )}
+                  onClick={() => field.onChange(field.value === c ? null : c)}
+                >
+                  <ColourGlass colour={c} />
+                  {COLOUR_LABELS[c]}
+                </button>
+              ))}
+            </div>
+          )}
+        />
+      </FieldSection>
+    ),
+    vintage: (
+      <FieldSection label="Vintage" htmlFor="wine-vintage" onRemove={() => remove('vintage')}>
+        <Controller
+          control={control}
+          name="vintage"
+          render={({ field }) => (
+            <SuggestInput
+              id="wine-vintage"
+              label="Vintage"
+              // Vintage is prefilled when added, so it can't key off being empty.
+              autoFocus={revealed === 'vintage'}
+              text={vintageText}
+              onTextChange={setVintageText}
+              inputMode="numeric"
+              placeholder={`1980–${CURRENT_YEAR + 1}`}
+              matchOnly
+              suggestions={VINTAGE_YEARS.map((y) => ({ value: y, label: y }))}
+              onPick={(s) => field.onChange(Number(s.value))}
+            />
+          )}
+        />
+        <FieldError message={errors.vintage?.message} />
+      </FieldSection>
+    ),
+    varietals: (
+      <FieldSection label="Grape varietals" onRemove={() => remove('varietals')}>
+        <Controller
+          control={control}
+          name="varietals"
+          render={({ field }) => {
+            const chosen = field.value
+            const chosenNames = new Set(chosen.map((v) => v.name.toLowerCase()))
+            return (
+              <div className="space-y-2">
+                {chosen.length > 0 && (
+                  <div className="flex flex-wrap gap-1">
+                    {chosen.map((varietal) => (
+                      <Badge key={varietal.id ?? varietal.name} variant="secondary">
+                        {varietal.name}
+                        <button
+                          type="button"
+                          aria-label={`Remove ${varietal.name}`}
+                          className="ml-0.5 hover:text-destructive"
+                          onClick={() =>
+                            field.onChange(chosen.filter((v) => v !== varietal))
+                          }
+                        >
+                          <X className="size-3" />
+                        </button>
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+                <SuggestInput
+                  id="wine-varietals"
+                  label="Grape varietals"
+                  autoFocus={chosen.length === 0}
+                  text={varietalText}
+                  onTextChange={setVarietalText}
+                  placeholder="Type a varietal…"
+                  suggestions={varietals
+                    .filter((v) => !chosenNames.has(v.name.toLowerCase()))
+                    .map((v) => ({ value: v.id, label: v.name }))}
+                  onPick={(s) => {
+                    field.onChange([...chosen, { id: s.value, name: s.label }])
+                    setVarietalText('')
+                  }}
+                  onCreate={(name) => {
+                    if (!chosenNames.has(name.toLowerCase())) {
+                      field.onChange([...chosen, { id: null, name }])
+                    }
+                    setVarietalText('')
+                  }}
+                />
+              </div>
+            )
+          }}
+        />
+      </FieldSection>
+    ),
+    country: (
+      <FieldSection label="Country" htmlFor="wine-country" onRemove={() => remove('country')}>
+        <Controller
+          control={control}
+          name="countryCode"
+          render={({ field }) => (
+            <SuggestInput
+              id="wine-country"
+              label="Country"
+              autoFocus={countryCode == null}
+              text={countryText}
+              onTextChange={setCountryText}
+              placeholder="Search countries…"
+              matchOnly
+              suggestions={countries.map((c) => ({
+                value: c.code,
+                label: `${countryFlag(c.code)} ${c.name}`,
+              }))}
+              onPick={(s) => {
+                if (s.value !== field.value) {
+                  field.onChange(s.value)
+                  setValue('region', null)
+                  setValue('subregion', null)
+                }
+              }}
+            />
+          )}
+        />
+      </FieldSection>
+    ),
+    region: (
+      <FieldSection
+        label="Region"
+        htmlFor="wine-region"
+        hint="The broad region — the province, state, etc."
+        onRemove={() => remove('region')}
+      >
+        <Controller
+          control={control}
+          name="region"
+          render={({ field }) => (
+            <SuggestInput
+              id="wine-region"
+              label="Region"
+              autoFocus={region == null}
+              text={regionText}
+              onTextChange={setRegionText}
+              placeholder="Search or add a region…"
+              commitOnBlur
+              suggestions={regions
+                .filter((r) => r.country_code === countryCode)
+                .map((r) => ({ value: r.id, label: r.name }))}
+              onPick={(s) => {
+                if (s.value !== field.value?.id) {
+                  field.onChange({ id: s.value, name: s.label })
+                  setValue('subregion', null)
+                }
+              }}
+              onCreate={(name) => {
+                field.onChange({ id: null, name })
+                setValue('subregion', null)
+              }}
+            />
+          )}
+        />
+        <FieldError message={errors.region?.message} />
+      </FieldSection>
+    ),
+    subregion: (
+      <FieldSection
+        label="Subregion"
+        htmlFor="wine-subregion"
+        hint="The most specific area the label names — “Twenty Mile Bench” if it says so, “Niagara Peninsula” if that’s all it gives you."
+        onRemove={() => remove('subregion')}
+      >
+        <Controller
+          control={control}
+          name="subregion"
+          render={({ field }) => (
+            <SuggestInput
+              id="wine-subregion"
+              label="Subregion"
+              autoFocus={subregion == null}
+              text={subregionText}
+              onTextChange={setSubregionText}
+              placeholder="Search or add a subregion…"
+              commitOnBlur
+              suggestions={subregions
+                .filter((s) => s.region_id === region?.id)
+                .map((s) => ({ value: s.id, label: s.name }))}
+              onPick={(s) => field.onChange({ id: s.value, name: s.label })}
+              onCreate={(name) => field.onChange({ id: null, name })}
+            />
+          )}
+        />
+        <FieldError message={errors.subregion?.message} />
+      </FieldSection>
+    ),
+    producer: (
+      <FieldSection
+        label="Vineyard / producer"
+        htmlFor="wine-producer"
+        onRemove={() => remove('producer')}
+      >
+        <SuggestInput
+          id="wine-producer"
+          label="Producer"
+          autoFocus={!producer}
+          text={producer}
+          onTextChange={(text) => setValue('producer', text)}
+          placeholder="Producer…"
+          suggestions={producerSuggestions}
+          onPick={(s) => setValue('producer', s.value)}
+        />
+      </FieldSection>
+    ),
+  }
+
   return (
     <div className="space-y-5">
       <div className="space-y-1.5">
@@ -161,237 +390,9 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
         <FieldError message={errors.name?.message} />
       </div>
 
-      {open.has('colour') && (
-        <FieldSection label="Colour" onRemove={() => remove('colour')}>
-          <Controller
-            control={control}
-            name="colour"
-            render={({ field }) => (
-              <div className="flex flex-wrap gap-1.5">
-                {COLOURS.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    aria-pressed={field.value === c}
-                    className={cn(
-                      'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-                      field.value === c
-                        ? 'bg-foreground text-background'
-                        : 'bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground',
-                    )}
-                    onClick={() => field.onChange(field.value === c ? null : c)}
-                  >
-                    <ColourGlass colour={c} />
-                    {COLOUR_LABELS[c]}
-                  </button>
-                ))}
-              </div>
-            )}
-          />
-        </FieldSection>
-      )}
-
-      {open.has('vintage') && (
-        <FieldSection label="Vintage" htmlFor="wine-vintage" onRemove={() => remove('vintage')}>
-          <Controller
-            control={control}
-            name="vintage"
-            render={({ field }) => (
-              <SuggestInput
-                id="wine-vintage"
-                label="Vintage"
-                // Vintage is prefilled when added, so it can't key off being empty.
-                autoFocus={revealed === 'vintage'}
-                text={vintageText}
-                onTextChange={setVintageText}
-                inputMode="numeric"
-                placeholder={`1980–${CURRENT_YEAR + 1}`}
-                matchOnly
-                suggestions={VINTAGE_YEARS.map((y) => ({ value: y, label: y }))}
-                onPick={(s) => field.onChange(Number(s.value))}
-              />
-            )}
-          />
-          <FieldError message={errors.vintage?.message} />
-        </FieldSection>
-      )}
-
-      {open.has('varietals') && (
-        <FieldSection label="Grape varietals" onRemove={() => remove('varietals')}>
-          <Controller
-            control={control}
-            name="varietals"
-            render={({ field }) => {
-              const chosen = field.value
-              const chosenNames = new Set(chosen.map((v) => v.name.toLowerCase()))
-              return (
-                <div className="space-y-2">
-                  {chosen.length > 0 && (
-                    <div className="flex flex-wrap gap-1">
-                      {chosen.map((varietal) => (
-                        <Badge key={varietal.id ?? varietal.name} variant="secondary">
-                          {varietal.name}
-                          <button
-                            type="button"
-                            aria-label={`Remove ${varietal.name}`}
-                            className="ml-0.5 hover:text-destructive"
-                            onClick={() =>
-                              field.onChange(chosen.filter((v) => v !== varietal))
-                            }
-                          >
-                            <X className="size-3" />
-                          </button>
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
-                  <SuggestInput
-                    id="wine-varietals"
-                    label="Grape varietals"
-                    autoFocus={chosen.length === 0}
-                    text={varietalText}
-                    onTextChange={setVarietalText}
-                    placeholder="Type a varietal…"
-                    suggestions={varietals
-                      .filter((v) => !chosenNames.has(v.name.toLowerCase()))
-                      .map((v) => ({ value: v.id, label: v.name }))}
-                    onPick={(s) => {
-                      field.onChange([...chosen, { id: s.value, name: s.label }])
-                      setVarietalText('')
-                    }}
-                    onCreate={(name) => {
-                      if (!chosenNames.has(name.toLowerCase())) {
-                        field.onChange([...chosen, { id: null, name }])
-                      }
-                      setVarietalText('')
-                    }}
-                  />
-                </div>
-              )
-            }}
-          />
-        </FieldSection>
-      )}
-
-      {open.has('country') && (
-        <FieldSection label="Country" htmlFor="wine-country" onRemove={() => remove('country')}>
-          <Controller
-            control={control}
-            name="countryCode"
-            render={({ field }) => (
-              <SuggestInput
-                id="wine-country"
-                label="Country"
-                autoFocus={countryCode == null}
-                text={countryText}
-                onTextChange={setCountryText}
-                placeholder="Search countries…"
-                matchOnly
-                suggestions={countries.map((c) => ({
-                  value: c.code,
-                  label: `${countryFlag(c.code)} ${c.name}`,
-                }))}
-                onPick={(s) => {
-                  if (s.value !== field.value) {
-                    field.onChange(s.value)
-                    setValue('region', null)
-                    setValue('subregion', null)
-                  }
-                }}
-              />
-            )}
-          />
-        </FieldSection>
-      )}
-
-      {open.has('region') && (
-        <FieldSection
-          label="Region"
-          htmlFor="wine-region"
-          hint="The broad region — the province, state, etc."
-          onRemove={() => remove('region')}
-        >
-          <Controller
-            control={control}
-            name="region"
-            render={({ field }) => (
-              <SuggestInput
-                id="wine-region"
-                label="Region"
-                autoFocus={region == null}
-                text={regionText}
-                onTextChange={setRegionText}
-                placeholder="Search or add a region…"
-                commitOnBlur
-                suggestions={regions
-                  .filter((r) => r.country_code === countryCode)
-                  .map((r) => ({ value: r.id, label: r.name }))}
-                onPick={(s) => {
-                  if (s.value !== field.value?.id) {
-                    field.onChange({ id: s.value, name: s.label })
-                    setValue('subregion', null)
-                  }
-                }}
-                onCreate={(name) => {
-                  field.onChange({ id: null, name })
-                  setValue('subregion', null)
-                }}
-              />
-            )}
-          />
-          <FieldError message={errors.region?.message} />
-        </FieldSection>
-      )}
-
-      {open.has('subregion') && (
-        <FieldSection
-          label="Subregion"
-          htmlFor="wine-subregion"
-          hint="The most specific area the label names — “Twenty Mile Bench” if it says so, “Niagara Peninsula” if that’s all it gives you."
-          onRemove={() => remove('subregion')}
-        >
-          <Controller
-            control={control}
-            name="subregion"
-            render={({ field }) => (
-              <SuggestInput
-                id="wine-subregion"
-                label="Subregion"
-                autoFocus={subregion == null}
-                text={subregionText}
-                onTextChange={setSubregionText}
-                placeholder="Search or add a subregion…"
-                commitOnBlur
-                suggestions={subregions
-                  .filter((s) => s.region_id === region?.id)
-                  .map((s) => ({ value: s.id, label: s.name }))}
-                onPick={(s) => field.onChange({ id: s.value, name: s.label })}
-                onCreate={(name) => field.onChange({ id: null, name })}
-              />
-            )}
-          />
-          <FieldError message={errors.subregion?.message} />
-        </FieldSection>
-      )}
-
-      {open.has('producer') && (
-        <FieldSection
-          label="Vineyard / producer"
-          htmlFor="wine-producer"
-          onRemove={() => remove('producer')}
-        >
-          <SuggestInput
-            id="wine-producer"
-            label="Producer"
-            autoFocus={!producer}
-            text={producer}
-            onTextChange={(text) => setValue('producer', text)}
-            placeholder="Producer…"
-            suggestions={producerSuggestions}
-            onPick={(s) => setValue('producer', s.value)}
-          />
-        </FieldSection>
-      )}
+      {[...open].map((section) => (
+        <Fragment key={section}>{sectionFields[section]}</Fragment>
+      ))}
 
       <div className="flex flex-wrap gap-2">
         {!open.has('colour') && <AddFieldButton label="Colour" onClick={() => show('colour')} />}
