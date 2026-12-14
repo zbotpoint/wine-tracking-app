@@ -10,7 +10,7 @@ import { SectionCard } from '@/components/section-card'
 import { OccasionFields, RatingNotesFields } from '@/components/tasting-fields'
 import { ColourVarietalLine } from '@/components/wine-bits'
 import { WineFields } from '@/components/wine-fields'
-import { WinePicker } from '@/components/wine-picker'
+import { WinePicker, wineSuggestions } from '@/components/wine-picker'
 import { useUserId } from '@/lib/auth'
 import { formatCountry, formatWineTitle } from '@/lib/labels'
 import { logTasting } from '@/lib/mutations'
@@ -29,15 +29,22 @@ export function LogTastingPage() {
   const [searchParams] = useSearchParams()
   const { data: wines = [] } = useQuery(winesQuery)
 
+  // The tab bar's log button picks the wine first, then arrives here with
+  // either ?wine= (existing) or the name of a new one in navigation state.
   const presetWineId = searchParams.get('wine')
+  const newWineName = (location.state as { newWine?: string } | null)?.newWine
   const [choice, setChoice] = useState<WineChoice>(
-    presetWineId ? { kind: 'existing', wineId: presetWineId } : { kind: 'unset' },
+    presetWineId
+      ? { kind: 'existing', wineId: presetWineId }
+      : newWineName
+        ? { kind: 'new' }
+        : { kind: 'unset' },
   )
   const [photo, setPhoto] = useState<File | null>(null)
 
   const wineForm = useForm<WineFormValues>({
     resolver: zodResolver(wineFormSchema),
-    defaultValues: EMPTY_WINE_FORM,
+    defaultValues: newWineName ? { ...EMPTY_WINE_FORM, name: newWineName } : EMPTY_WINE_FORM,
   })
   const tastingForm = useForm<TastingFieldsValues>({
     resolver: zodResolver(tastingFieldsSchema),
@@ -135,11 +142,7 @@ export function LogTastingPage() {
       <SectionCard title="The Wine" accent="wine" action={changeButton}>
         {choice.kind === 'unset' && (
           <WinePicker
-            wines={wines.map((wine) => ({
-              value: wine.id,
-              label: `${formatWineTitle(wine)}${wine.producer ? ` — ${wine.producer}` : ''}`,
-              hint: wine.tastings.length > 0 ? `logged ×${wine.tastings.length}` : undefined,
-            }))}
+            wines={wineSuggestions(wines)}
             onPick={(wine) => setChoice({ kind: 'existing', wineId: wine.value })}
             onCreate={(name) => {
               wineForm.reset({ ...EMPTY_WINE_FORM, name })

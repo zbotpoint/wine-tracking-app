@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Plus, Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,26 +12,49 @@ import { Input } from '@/components/ui/input'
 import type { Suggestion } from '@/components/suggest-input'
 import { plainInputClass } from '@/components/value-display'
 import { dismissKeyboard } from '@/lib/keyboard'
+import { formatWineTitle } from '@/lib/labels'
+import type { WineWithTastings } from '@/lib/queries/wines'
+
+export function wineSuggestions(wines: WineWithTastings[]): Suggestion[] {
+  return wines.map((wine) => ({
+    value: wine.id,
+    label: `${formatWineTitle(wine)}${wine.producer ? ` — ${wine.producer}` : ''}`,
+    hint: wine.tastings.length > 0 ? `logged ×${wine.tastings.length}` : undefined,
+  }))
+}
 
 // Picks an existing wine or starts a new one. Opens full screen on phones so
 // the keyboard and a long list of wines have the whole screen to themselves.
+//
+// Uncontrolled, it shows a search button and opens as soon as it appears.
+// Controlled (open/onOpenChange), it has no button: the caller opens it and,
+// to get the iOS keyboard, focuses searchRef in the same tap.
 export function WinePicker({
   wines,
   onPick,
   onCreate,
+  open: openProp,
+  onOpenChange: onOpenChangeProp,
+  searchRef: searchRefProp,
 }: {
   wines: Suggestion[]
   onPick: (wine: Suggestion) => void
   onCreate: (name: string) => void
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  searchRef?: RefObject<HTMLInputElement | null>
 }) {
-  const [open, setOpen] = useState(false)
-  const searchRef = useRef<HTMLInputElement>(null)
+  const controlled = openProp !== undefined
+  const [openState, setOpenState] = useState(false)
+  const open = controlled ? openProp : openState
+  const ownSearchRef = useRef<HTMLInputElement>(null)
+  const searchRef = searchRefProp ?? ownSearchRef
   // Choosing the wine is the first step of logging one, so the picker opens
   // as soon as it appears. From an effect, so the tap that got here has
   // finished first.
   useEffect(() => {
-    setOpen(true)
-  }, [])
+    if (!controlled) setOpenState(true)
+  }, [controlled])
   const [text, setText] = useState('')
 
   const needle = text.trim().toLowerCase()
@@ -42,7 +65,8 @@ export function WinePicker({
   const canCreate = needle.length > 0 && !exact
 
   function onOpenChange(next: boolean) {
-    setOpen(next)
+    if (controlled) onOpenChangeProp?.(next)
+    else setOpenState(next)
     if (!next) setText('')
   }
 
@@ -61,15 +85,17 @@ export function WinePicker({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>
-        <button
-          type="button"
-          className="flex h-11 w-full items-center gap-2.5 rounded-sm text-left text-base text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          <Search className="size-4 shrink-0" />
-          Search wines, or type a new one…
-        </button>
-      </DialogTrigger>
+      {!controlled && (
+        <DialogTrigger asChild>
+          <button
+            type="button"
+            className="flex h-11 w-full items-center gap-2.5 rounded-sm text-left text-base text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <Search className="size-4 shrink-0" />
+            Search wines, or type a new one…
+          </button>
+        </DialogTrigger>
+      )}
       <DialogContent
         aria-describedby={undefined}
         // Full screen there is no outside to tap; ignoring outside

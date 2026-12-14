@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
+import { useQuery } from '@tanstack/react-query'
 import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { LogOut, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { ChartBarIcon, GlassIcon, NotepadIcon, UserIcon } from '@/components/wine-bits'
-import { primeKeyboard } from '@/lib/keyboard'
+import { WinePicker, wineSuggestions } from '@/components/wine-picker'
+import { winesQuery } from '@/lib/queries/wines'
 import { supabase, AUTH_LINK_TYPE } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 
@@ -61,6 +64,17 @@ export function Layout() {
       navigate('/welcome', { replace: true })
     }
   }, [navigate, location.pathname])
+
+  // Logging a wine starts by finding or adding it. The picker opens and its
+  // search box is focused within this same tap (flushSync renders it first),
+  // which is the only way iOS will show the keyboard straight away.
+  const { data: wines = [] } = useQuery(winesQuery)
+  const [winePickerOpen, setWinePickerOpen] = useState(false)
+  const wineSearchRef = useRef<HTMLInputElement>(null)
+  function openWinePicker() {
+    flushSync(() => setWinePickerOpen(true))
+    wineSearchRef.current?.focus()
+  }
 
   async function signOut() {
     await supabase.auth.signOut()
@@ -122,16 +136,14 @@ export function Layout() {
           >
             <GlassIcon className="size-[22px]" />
           </TabLink>
-          <Link
-            to="/log"
+          <button
+            type="button"
             aria-label="Log a wine"
-            // The wine search opens with its text box focused; bring the
-            // keyboard up within this tap so iOS allows it.
-            onClick={primeKeyboard}
+            onClick={openWinePicker}
             className="mx-auto flex size-12 items-center justify-center rounded-full wine-accent text-primary-foreground transition-[filter] hover:brightness-125"
           >
             <Plus className="size-[22px]" strokeWidth={2.5} />
-          </Link>
+          </button>
           <TabLink to="/stats" label="Stats" active={location.pathname === '/stats'}>
             <ChartBarIcon className="size-[22px]" />
           </TabLink>
@@ -152,6 +164,14 @@ export function Layout() {
         </div>
       </nav>
       )}
+      <WinePicker
+        open={winePickerOpen}
+        onOpenChange={setWinePickerOpen}
+        searchRef={wineSearchRef}
+        wines={wineSuggestions(wines)}
+        onPick={(wine) => navigate(`/log?wine=${wine.value}`)}
+        onCreate={(name) => navigate('/log', { state: { newWine: name } })}
+      />
     </div>
   )
 }
