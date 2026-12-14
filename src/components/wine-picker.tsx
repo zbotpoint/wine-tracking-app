@@ -65,6 +65,9 @@ export function WinePicker({
       </DialogTrigger>
       <DialogContent
         aria-describedby={undefined}
+        // Full screen there is no outside to tap; ignoring outside
+        // interactions keeps the tap that opened it from closing it.
+        onInteractOutside={(e) => e.preventDefault()}
         showCloseButton={false}
         className="flex flex-col gap-0 p-0 sm:h-[min(40rem,85dvh)] sm:max-w-lg max-sm:inset-0 max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none max-sm:pt-(--top-clearance) max-sm:pb-[max(env(safe-area-inset-bottom),var(--keyboard-inset))] max-sm:ring-0 max-sm:data-open:zoom-in-100 max-sm:data-closed:zoom-out-100"
       >

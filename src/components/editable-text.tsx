@@ -55,6 +55,9 @@ export function EditableText({
         </DialogTrigger>
         <DialogContent
           aria-describedby={undefined}
+          // Full screen there is no outside to tap; ignoring outside
+          // interactions keeps the tap that opened it from closing it.
+          onInteractOutside={(e) => e.preventDefault()}
           showCloseButton={false}
           className="inset-0 top-0 left-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none p-0 pt-(--top-clearance) pb-[max(env(safe-area-inset-bottom),var(--keyboard-inset))] ring-0 data-open:zoom-in-100 data-closed:zoom-out-100"
         >

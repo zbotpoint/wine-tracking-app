@@ -418,6 +418,7 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
           placeholder="Producer…"
           suggestions={producerSuggestions}
           onPick={(s) => setValue('producer', s.value)}
+          onCreate={(name) => setValue('producer', name)}
         />
       </FieldSection>
     ),
