@@ -329,7 +329,7 @@ export function RatingNotesFields({ form }: { form: UseFormReturn<TastingFieldsV
                   label="Flavours"
                   text={flavourText}
                   onTextChange={setFlavourText}
-                  placeholder="What did you taste? Cherry, petrol, forest floor…"
+                  placeholder="What did you taste?"
                   suggestions={flavours
                     .filter((f) => !chosenNames.has(f.name.toLowerCase()))
                     .map((f) => ({ value: f.id, label: f.name }))}
@@ -378,7 +378,7 @@ export function RatingNotesFields({ form }: { form: UseFormReturn<TastingFieldsV
               multiline
               id="tasting-notes"
               label="Notes"
-              placeholder="Aromas, flavours, who you shared it with…"
+              placeholder="Who did you share it with?"
               value={field.value}
               onChange={field.onChange}
               onBlur={field.onBlur}
