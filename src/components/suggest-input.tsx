@@ -160,7 +160,9 @@ export function SuggestInput({
                 </span>
               </button>
             )}
-            {filtered.map((suggestion) => (
+            {/* With the current value typed out exactly, list everything so
+                another option is one tap away. */}
+            {(exact ? suggestions : filtered).map((suggestion) => (
               <button
                 key={suggestion.value}
                 type="button"

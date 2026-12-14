@@ -53,6 +53,8 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
   const chosenVarietals = watch('varietals')
 
   const [open, setOpen] = useState<Set<Section>>(new Set())
+  // The field just added with its + button, whose picker opens straight away.
+  const [revealed, setRevealed] = useState<Section | null>(null)
   const [varietalText, setVarietalText] = useState('')
   const [vintageText, setVintageText] = useState('')
   const [countryText, setCountryText] = useState('')
@@ -95,6 +97,7 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
       setValue('vintage', CURRENT_YEAR - 1)
     }
     setOpen((prev) => new Set(prev).add(section))
+    setRevealed(section)
   }
 
   function remove(section: Section) {
@@ -197,7 +200,8 @@ export function WineFields({ form }: { form: UseFormReturn<WineFormValues> }) {
               <SuggestInput
                 id="wine-vintage"
                 label="Vintage"
-                autoFocus={vintage == null}
+                // Vintage is prefilled when added, so it can't key off being empty.
+                autoFocus={revealed === 'vintage'}
                 text={vintageText}
                 onTextChange={setVintageText}
                 inputMode="numeric"
