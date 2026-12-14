@@ -21,10 +21,10 @@ import { cn } from '@/lib/utils'
 import type { WineFormValues } from '@/lib/schemas/wine'
 
 const CURRENT_YEAR = new Date().getFullYear()
-// This year and the five before it are buttons; anything older is picked
+// This year and the two before it are buttons; anything older is picked
 // from a full list behind an "Older" button.
-const RECENT_VINTAGES = Array.from({ length: 6 }, (_, i) => CURRENT_YEAR - i)
-const OLDEST_RECENT_VINTAGE = CURRENT_YEAR - 5
+const RECENT_VINTAGES = Array.from({ length: 3 }, (_, i) => CURRENT_YEAR - i)
+const OLDEST_RECENT_VINTAGE = CURRENT_YEAR - 2
 const OLDER_VINTAGES = Array.from({ length: OLDEST_RECENT_VINTAGE - 1980 }, (_, i) =>
   String(OLDEST_RECENT_VINTAGE - 1 - i),
 )
